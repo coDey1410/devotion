@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reader -->
+    <string name="reader_back">Back</string>
+    <string name="reader_loading">Opening the chapter</string>
+    <string name="reader_unavailable">This chapter could not be opened.</string>
+    <string name="reader_try_again">Try again</string>
+    <string name="reader_text_size">Text size</string>
+    <string name="reader_text_size_button">Aa</string>
+    <string name="reader_text_size_value">%1$d percent</string>
+    <string name="reader_text_size_sample">The size you choose here applies to every chapter.</string>
+    <string name="reader_close">Close</string>
+    <string name="reader_page_of">Section %1$d of %2$d</string>
+    <string name="reader_next_section">Next section</string>
+    <string name="reader_previous_section">Previous section</string>
+    <string name="reader_verse_action">Open verse %1$d</string>
+    <string name="reader_footnote_action">Open footnote for verse %1$d</string>
+    <string name="reader_verse_spoken">Verse %1$d.</string>
+
+    <string name="reader_intro_title">Before you read</string>
+    <string name="reader_intro_label">A note from this app, not scripture</string>
+    <string name="reader_intro_who">Who\'s talking</string>
+    <string name="reader_intro_what">What\'s happening</string>
+    <string name="reader_intro_why">Why it matters</string>
+    <string name="reader_intro_dismiss">Dismiss note</string>
+    <string name="reader_intro_show">About this book</string>
+
+    <!-- Verse sheet -->
+    <string name="reader_footnotes">Footnotes</string>
+    <string name="reader_highlight">Highlight</string>
+    <string name="reader_highlight_amber">Amber</string>
+    <string name="reader_highlight_sage">Sage</string>
+    <string name="reader_highlight_sky">Sky</string>
+    <string name="reader_highlight_rose">Rose</string>
+    <string name="reader_highlight_clear">Clear highlight</string>
+    <string name="reader_note">Your note</string>
+    <string name="reader_save">Save</string>
+    <string name="reader_note_save_failed">That did not save. Your note is still here.</string>
+
+    <!-- Completion -->
+    <string name="reader_end_title">End of %1$s</string>
+    <plurals name="reader_time_left">
+        <item quantity="one">About %1$d min of reading left before this counts.</item>
+        <item quantity="other">About %1$d min of reading left before this counts.</item>
+    </plurals>
+    <string name="reader_time_left_short">Less than a minute of reading left before this counts.</string>
+    <plurals name="reader_sections_left">
+        <item quantity="one">%1$d section has not been read to its end yet.</item>
+        <item quantity="other">%1$d sections have not been read to their end yet.</item>
+    </plurals>
+    <string name="reader_go_to_section">Go to section %1$d</string>
+    <string name="reader_choose_check">One short check, then your minutes are added. Pick whichever you like.</string>
+    <string name="reader_check_phrase">Find a phrase</string>
+    <string name="reader_check_recap">Answer one question</string>
+    <string name="reader_check_takeaway">Write a short takeaway</string>
+    <string name="reader_check_unavailable">This chapter is too short for that check. A takeaway works well here.</string>
+    <string name="reader_question_phrase">One of these phrases is from %1$s. Tap it.</string>
+    <string name="reader_question_line">Which of these lines did you just read?</string>
+    <string name="reader_question_first">Which of these came first in this chapter?</string>
+    <string name="reader_question_miss">Not that one. Here is a different question, and you can look back at the text.</string>
+    <string name="reader_quoted">“%1$s”</string>
+    <string name="reader_other_check">Choose a different check</string>
+    <string name="reader_takeaway_prompt">What stayed with you? Five words or more.</string>
+    <string name="reader_takeaway_label">Your takeaway</string>
+    <string name="reader_takeaway_short">A little more, please: at least five words.</string>
+    <string name="reader_takeaway_repeats">Try a few different words.</string>
+    <string name="reader_takeaway_done">Finish chapter</string>
+    <string name="reader_saving">Saving</string>
+    <string name="reader_save_failed">Your reading could not be fully saved. Nothing is lost; try again.</string>
+    <string name="reader_done_title">Chapter complete</string>
+    <plurals name="reader_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="reader_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <string name="reader_minutes_and_seconds">%1$s and %2$s</string>
+    <string name="reader_credit_granted">%1$s added to your bank.</string>
+    <string name="reader_credit_filled">%1$s added. Your bank is now full.</string>
+    <string name="reader_credit_full">Your bank is already full, so no time was added.</string>
+    <string name="reader_credit_already">This chapter was already counted today, so no time was added.</string>
+    <string name="reader_next_chapter">Continue to %1$s</string>
+    <string name="reader_done">Done</string>
+
+    <!-- Library -->
+    <string name="reader_library_title">Library</string>
+    <string name="reader_library_old">Old Testament</string>
+    <string name="reader_library_new">New Testament</string>
+    <string name="reader_library_continue">Continue reading</string>
+    <plurals name="reader_library_progress">
+        <item quantity="one">%1$d of %2$d chapter read</item>
+        <item quantity="other">%1$d of %2$d chapters read</item>
+    </plurals>
+    <string name="reader_library_chapter">Chapter %1$d</string>
+    <string name="reader_library_read">Read</string>
+    <string name="reader_library_not_read">Not read yet</string>
+    <string name="reader_library_expanded">Chapters shown</string>
+    <string name="reader_library_collapsed">Chapters hidden</string>
+
+    <!-- Notes -->
+    <string name="reader_notes_title">Notes</string>
+    <string name="reader_notes_empty_title">Nothing here yet</string>
+    <string name="reader_notes_empty_body">Tap any verse while you read to highlight it or write a note. They stay on this phone.</string>
+    <string name="reader_notes_delete">Delete note on %1$s</string>
+    <string name="reader_notes_deleted">Deleted %1$s</string>
+    <string name="reader_notes_undo">Undo</string>
+    <string name="reader_notes_failed">That could not be saved. Please try again.</string>
+    <string name="reader_notes_highlighted">Highlighted: %1$s</string>
+    <string name="reader_notes_export">Export</string>
+    <string name="reader_notes_export_description">Export notes to a Markdown file</string>
+    <string name="reader_notes_export_file">bible-notes.md</string>
+    <string name="reader_notes_exported">Notes exported.</string>
+    <string name="reader_notes_export_failed">The file could not be written.</string>
+    <string name="reader_export_heading">Bible notes and highlights</string>
+    <string name="reader_export_note">Note</string>
+    <string name="reader_export_highlight">Highlight</string>
+    <string name="reader_export_date">Last edited</string>
+
+    <!-- Read aloud -->
+    <string name="reader_listen">Read aloud</string>
+    <string name="reader_listen_play">Play</string>
+    <string name="reader_listen_pause">Pause</string>
+    <string name="reader_listen_preparing">Getting the voice ready</string>
+    <string name="reader_listen_back">Back %1$d seconds</string>
+    <string name="reader_listen_forward">Forward %1$d seconds</string>
+    <string name="reader_listen_close">Stop reading aloud</string>
+    <string name="reader_listen_speed">Reading speed, %1$s times</string>
+    <string name="reader_listen_rate">%1$s×</string>
+    <string name="reader_listen_rate_selected">Selected</string>
+    <string name="reader_listen_no_voice">This phone has no English voice ready. You can add one in its text-to-speech settings, then press play.</string>
+    <string name="reader_listen_failed">The voice stopped. Press play to continue from the same place.</string>
+    <string name="reader_listen_settings">Open voice settings</string>
+    <string name="reader_select_note">Highlight or note</string>
+
+    <!-- Chatbot; %1$s is its name -->
+    <string name="explain_ask">Ask %1$s</string>
+    <string name="explain_thinking">%1$s is thinking</string>
+    <string name="explain_question_hint">Ask about this passage</string>
+    <string name="explain_send">Send</string>
+    <string name="explain_suggest_simpler">Say it more simply</string>
+    <string name="explain_suggest_history">What was life like then?</string>
+    <string name="explain_suggest_chapter">How does it fit this chapter?</string>
+    <string name="explain_caution">%1$s is an AI and can be wrong. Check answers against the Bible text.</string>
+    <string name="explain_key_intro">%1$s explains what you mark, in simple words. To use it, add a Gemini API key from Google AI Studio (aistudio.google.com). Answers count towards that key\'s free allowance or are billed to it.</string>
+    <string name="explain_key_privacy">When you ask, the open chapter, the text you marked and your questions go to Google, which runs the AI. With a free key, Google may use them to improve its products and people may review them, so leave out personal details. Your notes, reading record and app usage are not sent. The key is stored encrypted on this phone.</string>
+    <string name="explain_key_label">Gemini API key</string>
+    <string name="explain_key_invalid">That does not look like a key. Copy the whole key and paste it here.</string>
+    <string name="explain_key_save">Save key</string>
+    <string name="explain_problem_key">The API key was not accepted. Paste a new one, or check it in Google AI Studio.</string>
+    <string name="explain_problem_credit">The account behind this API key needs credit. You can add some in Google AI Studio.</string>
+    <string name="explain_problem_busy">%1$s cannot answer right now, because the service is busy or this key has reached its limit. Please try again in a minute.</string>
+    <string name="explain_problem_offline">The connection was lost before the answer was finished. Check your internet and try again.</string>
+    <string name="explain_problem_declined">%1$s could not answer that. Try asking in a different way.</string>
+    <string name="explain_problem_failed">Something went wrong, so there is no answer yet.</string>
+    <string name="explain_settings_title">Ask %1$s</string>
+    <string name="explain_settings_on">Added. Mark text in a chapter to ask about it.</string>
+    <string name="explain_settings_off">Not added yet</string>
+    <string name="explain_settings_remove">Remove key</string>
+</resources>

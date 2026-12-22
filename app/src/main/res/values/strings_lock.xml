@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_window_title">Bible to Unlock pause screen</string>
+
+    <string name="lock_empty_title">No minutes banked for %1$s</string>
+    <string name="lock_empty_body">Read a chapter to bank more minutes, then come back to %1$s.</string>
+    <string name="lock_quiet_title">It is your quiet time</string>
+    <string name="lock_quiet_body">%1$s stays closed until this quiet time ends. Reading now banks minutes for later, but it does not open %1$s yet.</string>
+    <string name="lock_pause_title">Open %1$s?</string>
+    <string name="lock_pause_body">Take a breath, then decide. This pause does not use your minutes.</string>
+    <plurals name="lock_pause_seconds">
+        <item quantity="one">Short pause: %d second</item>
+        <item quantity="other">Short pause: %d seconds</item>
+    </plurals>
+    <plurals name="lock_opens_today">
+        <item quantity="one">Opened %1$s %2$d time today</item>
+        <item quantity="other">Opened %1$s %2$d times today</item>
+    </plurals>
+
+    <string name="lock_read_to_unlock">Read to unlock</string>
+    <string name="lock_read_and_bank">Read and bank minutes</string>
+    <plurals name="lock_peek">
+        <item quantity="one">Use for %d minute</item>
+        <item quantity="other">Use for %d minutes</item>
+    </plurals>
+    <plurals name="lock_peeks_left">
+        <item quantity="one">%d quick use left today</item>
+        <item quantity="other">%d quick uses left today</item>
+    </plurals>
+    <string name="lock_no_peeks_left">No quick uses left today</string>
+    <plurals name="lock_continue">
+        <item quantity="one">Continue (%d min banked)</item>
+        <item quantity="other">Continue (%d min banked)</item>
+    </plurals>
+    <string name="lock_continue_under_minute">Continue (under a minute banked)</string>
+    <string name="lock_leave">Leave app</string>
+    <string name="lock_button_waiting">Available after the short pause</string>
+
+    <string name="lock_channel_status">Locking status</string>
+    <string name="lock_channel_alerts">Locking turned off</string>
+    <string name="lock_status_title">Locking is on</string>
+    <plurals name="lock_status_minutes">
+        <item quantity="one">%d minute banked</item>
+        <item quantity="other">%d minutes banked</item>
+    </plurals>
+    <string name="lock_status_under_minute">Under a minute banked</string>
+    <string name="lock_status_empty">No minutes banked. A chapter adds some.</string>
+    <string name="lock_action_open">Open</string>
+    <string name="lock_stopped_title">Locking is off</string>
+    <string name="lock_stopped_usage">Usage access was turned off, so the app cannot see when a locked app opens. Tap to set it up again.</string>
+    <string name="lock_stopped_overlay">Permission to display over other apps was turned off, so locked apps cannot be covered. Tap to set it up again.</string>
+    <string name="lock_stopped_system">Android did not allow locking to run in the background. Tap to open the app and turn it back on.</string>
+</resources>

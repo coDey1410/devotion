@@ -1,0 +1,4 @@
+<data-extraction-rules>
+    <cloud-backup><exclude domain="database" path="bible.db" /><exclude domain="sharedpref" path="explainer.xml" /></cloud-backup>
+    <device-transfer><exclude domain="database" path="bible.db" /><exclude domain="sharedpref" path="explainer.xml" /></device-transfer>
+</data-extraction-rules>

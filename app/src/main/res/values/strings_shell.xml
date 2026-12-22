@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared -->
+    <string name="shell_back">Back</string>
+    <string name="shell_next">Next</string>
+    <string name="shell_not_now">Not now</string>
+    <string name="shell_cancel">Cancel</string>
+    <string name="shell_ok">OK</string>
+    <string name="shell_save">Save</string>
+    <string name="shell_delete">Delete</string>
+    <string name="shell_loading">Loading</string>
+    <string name="shell_duration_hm">%1$d h %2$d min</string>
+    <string name="shell_duration_h">%1$d h</string>
+    <string name="shell_duration_m">%1$d min</string>
+    <string name="shell_duration_under_minute">under 1 min</string>
+    <string name="shell_list_separator">,\u0020</string>
+    <plurals name="shell_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+
+    <!-- Onboarding -->
+    <string name="shell_onb_progress">Step %1$d of %2$d</string>
+    <string name="shell_onb_welcome_title">Read a chapter, bank some minutes</string>
+    <string name="shell_onb_welcome_body">You choose the apps you would like to use less. They open when you have minutes banked, and you bank minutes by reading the Bible.</string>
+    <string name="shell_onb_loop_1_title">Read</string>
+    <string name="shell_onb_loop_1_body">Read a full chapter at your own pace.</string>
+    <string name="shell_onb_loop_2_title">Bank</string>
+    <plurals name="shell_onb_loop_2_body">
+        <item quantity="one">A chapter banks up to %1$d minute. Shorter chapters bank less.</item>
+        <item quantity="other">A chapter banks up to %1$d minutes. Shorter chapters bank less.</item>
+    </plurals>
+    <string name="shell_onb_loop_3_title">Spend</string>
+    <string name="shell_onb_loop_3_body">Minutes are spent only while you use the apps you chose. At zero, those apps lock until you read again.</string>
+    <string name="shell_onb_start">Get started</string>
+    <string name="shell_onb_usage_title">Usage access</string>
+    <string name="shell_onb_usage_body">With usage access, the app can show your real screen time and notice when a locked app is opened. Locking does not work without it.</string>
+    <string name="shell_onb_usage_privacy">Usage information is read on this phone only. It is never sent anywhere.</string>
+    <string name="shell_onb_usage_how">On the next screen, find %1$s and allow usage access. Then come back here.</string>
+    <string name="shell_onb_usage_open">Open usage access settings</string>
+    <string name="shell_onb_usage_granted">Usage access is on.</string>
+    <string name="shell_onb_results_title">Your last 7 days</string>
+    <string name="shell_onb_results_body">Screen time recorded by Android on this phone.</string>
+    <string name="shell_onb_results_loading">Reading your usage from Android</string>
+    <string name="shell_onb_results_empty">Android has no usage recorded for the last 7 days yet. That is normal on a new phone. You can carry on without it.</string>
+    <string name="shell_onb_results_average">These apps together: about %1$s a day</string>
+    <string name="shell_onb_results_row">%1$s total, about %2$s a day</string>
+    <string name="shell_onb_apps_title">Choose apps to lock</string>
+    <plurals name="shell_onb_apps_body">
+        <item quantity="one">Pick %1$d app. You can change this at any time.</item>
+        <item quantity="other">Pick up to %1$d apps. You can change these at any time.</item>
+    </plurals>
+    <string name="shell_onb_apps_sorted">Your most used apps are listed first.</string>
+    <string name="shell_onb_apps_by_name">No usage is recorded yet, so apps are listed by name.</string>
+    <string name="shell_onb_apps_no_usage">Without usage access we cannot show your screen time, so apps are listed by name.</string>
+    <string name="shell_onb_apps_skip">Continue without choosing</string>
+    <string name="shell_onb_familiarity_title">How well do you know the Bible?</string>
+    <string name="shell_onb_familiarity_body">This sets how much background the reader offers when you tap a verse.</string>
+    <string name="shell_onb_plan_title">Your reading plan</string>
+    <string name="shell_onb_plan_time">Time per day</string>
+    <string name="shell_onb_plan_choose">What to read</string>
+    <string name="shell_onb_finish_title">Last step: permissions</string>
+    <string name="shell_onb_overlay_title">Display over other apps</string>
+    <string name="shell_onb_overlay_body">Needed to show the lock screen on top of a locked app.</string>
+    <string name="shell_onb_overlay_open">Open display settings</string>
+    <string name="shell_onb_notif_title">Notifications (optional)</string>
+    <string name="shell_onb_notif_body">Android shows a quiet notification while locking is running. Locking works without it.</string>
+    <string name="shell_onb_notif_allow">Allow notifications</string>
+    <string name="shell_granted">On</string>
+    <string name="shell_onb_ready">Locking will be on for %1$s.</string>
+    <string name="shell_onb_off_permissions">Locking will be off for now, because a permission it needs is missing. You can turn it on later in Settings, under Locking.</string>
+    <string name="shell_onb_off_no_apps">Locking will be off for now, because no apps are chosen. You can choose apps and turn it on later in Settings, under Locking.</string>
+    <string name="shell_onb_read_now">Start reading</string>
+    <string name="shell_onb_go_home">Go to home</string>
+
+    <string name="shell_familiarity_starting">Just starting out</string>
+    <string name="shell_familiarity_basics">Know the basics</string>
+    <string name="shell_familiarity_fairly">Fairly familiar</string>
+    <string name="shell_familiarity_well">Know it well</string>
+    <string name="shell_plan_mark">Gospel of Mark</string>
+    <string name="shell_plan_john">Gospel of John</string>
+    <string name="shell_plan_proverbs">Proverbs</string>
+    <string name="shell_plan_psalms">Psalms</string>
+    <string name="shell_plan_new_testament">New Testament</string>
+    <string name="shell_minutes_or_more">%1$d+ min</string>
+    <plurals name="shell_plan_estimate">
+        <item quantity="one">About %1$d day at %2$d minutes a day</item>
+        <item quantity="other">About %1$d days at %2$d minutes a day</item>
+    </plurals>
+
+    <!-- Home -->
+    <string name="shell_home_title">Home</string>
+    <string name="shell_home_banked">%1$d min banked</string>
+    <string name="shell_home_banked_under">Under 1 min banked</string>
+    <plurals name="shell_home_peeks">
+        <item quantity="one">%1$d short peek left today</item>
+        <item quantity="other">%1$d short peeks left today</item>
+    </plurals>
+    <string name="shell_home_next">Next in %1$s</string>
+    <string name="shell_home_read">Read %1$s</string>
+    <plurals name="shell_home_reward">
+        <item quantity="one">Banks up to %1$d minute</item>
+        <item quantity="other">Banks up to %1$d minutes</item>
+    </plurals>
+    <string name="shell_home_plan_progress">%1$d of %2$d chapters read</string>
+    <plurals name="shell_home_plan_left">
+        <item quantity="one">About %1$d day left at your pace</item>
+        <item quantity="other">About %1$d days left at your pace</item>
+    </plurals>
+    <string name="shell_home_plan_done">You have finished %1$s. Choose what to read next.</string>
+    <plurals name="shell_home_streak">
+        <item quantity="one">%1$d day of reading</item>
+        <item quantity="other">%1$d days of reading in a row</item>
+    </plurals>
+    <string name="shell_home_verse">Verse for today</string>
+    <string name="shell_home_verse_open">Read the chapter</string>
+    <string name="shell_home_apps">Locked apps</string>
+    <string name="shell_home_apps_manage">Manage</string>
+    <string name="shell_home_apps_empty">No apps chosen yet.</string>
+    <string name="shell_home_apps_choose">Choose apps</string>
+    <string name="shell_state_off">Not locked: locking is off</string>
+    <string name="shell_state_not_working">Not locked: locking is not running</string>
+    <string name="shell_state_quiet">Locked: quiet time</string>
+    <string name="shell_state_free">Open: free time, no minutes used</string>
+    <string name="shell_state_open">Open: uses banked minutes</string>
+    <string name="shell_state_empty">Locked: no minutes banked</string>
+    <string name="shell_home_activity">Recent activity</string>
+    <string name="shell_home_activity_empty">Minutes you bank and use will show here.</string>
+    <string name="shell_home_activity_reading">Reading</string>
+    <string name="shell_home_activity_unknown_app">A locked app</string>
+    <string name="shell_home_earned">+%1$s</string>
+    <string name="shell_home_spent">\u2212%1$s</string>
+    <string name="shell_warn_permission_title">Locking is not working</string>
+    <string name="shell_warn_usage">Usage access is off, so the app cannot tell when a locked app opens.</string>
+    <string name="shell_warn_overlay">Display over other apps is off, so the lock screen cannot be shown.</string>
+    <string name="shell_warn_both">Usage access and display over other apps are both off. Locking needs both.</string>
+    <string name="shell_warn_fix">Fix permissions</string>
+    <string name="shell_warn_service_title">Locking is not running</string>
+    <string name="shell_warn_service_body">Your phone may have stopped it to save battery. The setup checklist shows how to prevent that.</string>
+    <string name="shell_warn_service_retry">Start again</string>
+    <string name="shell_warn_checklist">Open checklist</string>
+    <string name="shell_warn_off_title">Locking is off</string>
+    <string name="shell_warn_off_body">Your chosen apps open as usual.</string>
+    <string name="shell_warn_off_turn_on">Turn on</string>
+
+    <!-- Apps and schedule -->
+    <string name="shell_apps_title">Locked apps</string>
+    <string name="shell_apps_count">%1$d of %2$d apps chosen</string>
+    <string name="shell_apps_add">Add an app</string>
+    <string name="shell_apps_add_title">Add an app</string>
+    <string name="shell_apps_remove">Remove %1$s</string>
+    <string name="shell_apps_empty">No apps are locked. Add one to start.</string>
+    <plurals name="shell_apps_limit">
+        <item quantity="one">This version locks %1$d app. To choose a different one, remove it first.</item>
+        <item quantity="other">This version locks up to %1$d apps. To choose a different one, remove one first.</item>
+    </plurals>
+    <string name="shell_apps_search">Search apps</string>
+    <string name="shell_apps_search_clear">Clear search</string>
+    <string name="shell_apps_no_match">No apps match your search.</string>
+    <string name="shell_apps_none">No apps found that can be locked.</string>
+    <string name="shell_apps_usage">%1$s in the last 7 days</string>
+    <string name="shell_apps_locking_off">Locking is off, so these apps open as usual.</string>
+    <string name="shell_windows_title">Schedule</string>
+    <string name="shell_windows_body">Schedules are optional. Outside them, locked apps open while you have minutes banked.</string>
+    <string name="shell_windows_overlap">If quiet and free times overlap, quiet time applies.</string>
+    <string name="shell_windows_add">Add a time</string>
+    <string name="shell_windows_edit">Edit %1$s</string>
+    <string name="shell_windows_quick">Quick add</string>
+    <string name="shell_template_morning">Morning quiet time</string>
+    <string name="shell_template_night">Late night</string>
+    <string name="shell_mode_quiet">Quiet time</string>
+    <string name="shell_mode_free">Free time</string>
+    <string name="shell_mode_quiet_body">Locked apps stay locked, even with minutes banked. Short peeks still work.</string>
+    <string name="shell_mode_free_body">Locked apps open freely and no minutes are used.</string>
+    <string name="shell_window_same_day">%1$s to %2$s</string>
+    <string name="shell_window_next_day">%1$s to %2$s the next day</string>
+    <string name="shell_window_summary">%1$s \u00b7 %2$s</string>
+    <string name="shell_window_midnight_note">This runs past midnight. The days you choose are the days it starts.</string>
+    <string name="shell_window_full_day_note">Start and end are the same, so this lasts 24 hours.</string>
+    <string name="shell_days_every">Every day</string>
+    <string name="shell_days_weekdays">Monday to Friday</string>
+    <string name="shell_days_weekends">Saturday and Sunday</string>
+    <string name="shell_days_none">No days chosen</string>
+    <string name="shell_editor_new">New time</string>
+    <string name="shell_editor_edit">Edit time</string>
+    <string name="shell_editor_name">Name</string>
+    <string name="shell_editor_start">Starts: %1$s</string>
+    <string name="shell_editor_end">Ends: %1$s</string>
+    <string name="shell_editor_days">Days</string>
+    <string name="shell_editor_days_required">Choose at least one day to save.</string>
+    <string name="shell_editor_pick_start">Start time</string>
+    <string name="shell_editor_pick_end">End time</string>
+
+    <!-- Settings -->
+    <string name="shell_settings_title">Settings</string>
+    <string name="shell_settings_locking">Locking</string>
+    <string name="shell_settings_locking_switch">Lock chosen apps</string>
+    <string name="shell_settings_locking_on">On</string>
+    <string name="shell_settings_locking_off">Off. Your chosen apps open as usual.</string>
+    <string name="shell_settings_locking_blocked">On, but not working yet: a permission is missing. Open the setup checklist below.</string>
+    <string name="shell_settings_locking_no_apps">On, but no apps are chosen yet.</string>
+    <string name="shell_settings_apps">Locked apps and schedule</string>
+    <string name="shell_settings_checklist">Setup checklist</string>
+    <string name="shell_settings_checklist_body">Permissions and battery settings that keep locking reliable</string>
+    <string name="shell_settings_reading">Reading</string>
+    <string name="shell_settings_plan">Reading plan</string>
+    <string name="shell_settings_daily">Time per day</string>
+    <string name="shell_settings_familiarity">Bible familiarity</string>
+    <string name="shell_settings_minutes">Minute bank</string>
+    <string name="shell_settings_reward">Most a chapter can bank</string>
+    <string name="shell_settings_cap">Most the bank can hold</string>
+    <string name="shell_settings_peeks">Short peeks per day</string>
+    <plurals name="shell_settings_peeks_body">
+        <item quantity="one">Each peek opens a locked app for %1$d minute.</item>
+        <item quantity="other">Each peek opens a locked app for %1$d minutes.</item>
+    </plurals>
+    <string name="shell_settings_pause">Pause before a locked app</string>
+    <plurals name="shell_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <plurals name="shell_peeks">
+        
+        <item quantity="one">%1$d peek</item>
+        <item quantity="other">%1$d peeks</item>
+    </plurals>
+    <string name="shell_settings_appearance">Appearance</string>
+    <string name="shell_settings_theme">Theme</string>
+    <string name="shell_theme_system">Same as phone</string>
+    <string name="shell_theme_light">Light</string>
+    <string name="shell_theme_dark">Dark</string>
+    <string name="shell_theme_amoled">Black</string>
+    <string name="shell_settings_dynamic">Use wallpaper colors</string>
+    <string name="shell_settings_text_size">Reader text size</string>
+    <string name="shell_settings_text_percent">%1$d%%</string>
+    <string name="shell_settings_text_sample">Chapters will be shown at this size.</string>
+    <string name="shell_settings_about">About</string>
+    <string name="shell_about_bible_title">Bible text</string>
+    <string name="shell_about_bible">The Holy Bible, Berean Standard Bible (BSB), is dedicated to the public domain. Chapters are shown in full.</string>
+    <string name="shell_about_intros_title">Book introductions</string>
+    <string name="shell_about_intros">The short book introductions are original notes written for this app. They are not scripture.</string>
+    <string name="shell_about_privacy_title">Privacy</string>
+    <string name="shell_about_privacy">No account and no ads. Your reading record, notes and app usage stay on this phone. The app uses the internet only when you ask %1$s something: the open chapter, the text you marked and your questions then go to Google, which runs the AI that answers. With a free API key, Google may use them to improve its products. If you use Android backup, Android may include your reading, notes and settings in your own backup.</string>
+    <string name="shell_about_version">Version %1$s</string>
+
+    <!-- Checklist -->
+    <string name="shell_check_title">Setup checklist</string>
+    <string name="shell_check_intro">Some phones stop background apps to save battery. These steps help keep locking running.</string>
+    <string name="shell_check_progress">%1$d of %2$d done</string>
+    <string name="shell_check_done">Done</string>
+    <string name="shell_check_todo">Not done yet</string>
+    <string name="shell_check_optional">Optional</string>
+    <string name="shell_check_open">Open settings</string>
+    <string name="shell_check_open_failed">This phone did not open that screen. Please follow the written steps in your phone\'s Settings.</string>
+    <string name="shell_check_usage_title">Usage access</string>
+    <string name="shell_check_usage_body">Lets the app notice when a locked app opens. Find %1$s in the list and allow it.</string>
+    <string name="shell_check_overlay_title">Display over other apps</string>
+    <string name="shell_check_overlay_body">Lets the lock screen appear on top of a locked app.</string>
+    <string name="shell_check_notif_title">Notifications</string>
+    <string name="shell_check_notif_body">Shows a quiet notification while locking is running. Locking works without it.</string>
+    <string name="shell_check_battery_title">Battery use</string>
+    <string name="shell_check_battery_body">In the list, show all apps, find %1$s and choose \u201cDon\u2019t optimize\u201d or \u201cUnrestricted\u201d.</string>
+    <string name="shell_check_restricted">If a switch is greyed out, open this app\'s info page, tap the menu in the top corner and choose \u201cAllow restricted settings\u201d. Android asks for this when an app was not installed from a store.</string>
+    <string name="shell_check_app_info">Open app info</string>
+    <string name="shell_check_confirm">I have done this</string>
+    <string name="shell_check_confirm_note">Android does not tell apps whether this is set, so please tick it yourself. Menu names vary between versions.</string>
+    <string name="shell_check_samsung_title">Never sleeping apps (Samsung)</string>
+    <string name="shell_check_samsung_body">1. Open Settings, then Battery.\n2. Open Background usage limits.\n3. Open Never sleeping apps and add %1$s.</string>
+    <string name="shell_check_xiaomi_title">Autostart (Xiaomi, Redmi, POCO)</string>
+    <string name="shell_check_xiaomi_body">1. Open Settings, then Apps, then Permissions.\n2. Open Autostart (or Background autostart).\n3. Turn on %1$s.\n4. In this app\'s info page, set Battery saver to No restrictions.</string>
+    <string name="shell_check_oplus_title">Auto launch (OnePlus, Oppo, Realme)</string>
+    <string name="shell_check_oplus_body">1. Open Settings, then Apps, then Auto launch.\n2. Turn on %1$s.\n3. In this app\'s info page, open Battery usage and allow background activity.</string>
+    <string name="shell_check_vivo_title">Autostart (Vivo, iQOO)</string>
+    <string name="shell_check_vivo_body">1. Open Settings, then Apps, then Autostart. On some models this is in the i Manager app.\n2. Turn on %1$s.\n3. In Battery settings, allow high background power use for %1$s.</string>
+
+    <!-- Widget -->
+    <string name="shell_widget_banked">%1$d min banked</string>
+    <plurals name="shell_widget_streak">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
+    <string name="shell_widget_fallback">Open the app to read today\'s chapter.</string>
+</resources>
