@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
@@ -46,6 +47,7 @@ import com.bibletounlock.app.reading.PassageFinder
 import com.bibletounlock.app.reading.isHeading
 import com.bibletounlock.app.reading.needsSpace
 import com.bibletounlock.app.reading.verses
+import com.bibletounlock.app.ui.theme.Outfit
 import com.bibletounlock.app.ui.theme.wash
 
 private const val VERSE = "verse"
@@ -69,8 +71,9 @@ fun BlockText(
     val markerColor = MaterialTheme.colorScheme.primary
     val numberColor = MaterialTheme.colorScheme.onSurfaceVariant
     val jesusColor = lerp(MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.primary, 0.6f)
-    val text = remember(block, highlights, noteMarkers, markerColor, numberColor, jesusColor) {
-        scriptureText(block, highlights, noteMarkers, numberColor, markerColor, jesusColor)
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val text = remember(block, highlights, noteMarkers, markerColor, numberColor, jesusColor, dark) {
+        scriptureText(block, highlights, noteMarkers, numberColor, markerColor, jesusColor, dark)
     }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val currentText by rememberUpdatedState(text)
@@ -144,6 +147,7 @@ internal fun scriptureText(
     numberColor: Color,
     markerColor: Color,
     jesusColor: Color,
+    dark: Boolean = false,
 ): AnnotatedString = buildAnnotatedString {
     val superscript = SpanStyle(fontSize = 0.62.em, baselineShift = BaselineShift(0.4f), color = numberColor)
     // Tracks scripture only, so that markers and numbers do not affect spacing decisions.
@@ -154,7 +158,7 @@ internal fun scriptureText(
         if (segment.startsVerse) withStyle(superscript) { append("${segment.verse}${PassageFinder.VERSE_NUMBER_GAP}") }
         val style = SpanStyle(
             color = if (segment.wordsOfJesus) jesusColor else Color.Unspecified,
-            background = highlights[segment.verse]?.wash() ?: Color.Unspecified,
+            background = highlights[segment.verse]?.wash(dark) ?: Color.Unspecified,
         )
         withStyle(style) { append(segment.text) }
         segment.noteId?.let { id ->
@@ -180,7 +184,9 @@ private fun blockStyle(type: BlockType, scale: Float): TextStyle {
         fontFamily = FontFamily.Serif, fontSize = size.sp, lineHeight = (size * 1.6f).sp, letterSpacing = 0.sp,
     )
     return when (type) {
-        BlockType.HEADING -> body.copy(fontWeight = FontWeight.SemiBold, lineHeight = (size * 1.35f).sp)
+        BlockType.HEADING -> body.copy(
+            fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = (size * 1.1f).sp, lineHeight = (size * 1.35f).sp,
+        )
         BlockType.SUBTITLE -> body.copy(fontSize = (size * 0.85f).sp, lineHeight = (size * 1.3f).sp)
         BlockType.DESCRIPTIVE -> body.copy(fontStyle = FontStyle.Italic)
         BlockType.PARAGRAPH -> body

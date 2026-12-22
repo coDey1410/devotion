@@ -28,6 +28,7 @@ import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.material3.ColorProviders
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -35,6 +36,8 @@ import com.bibletounlock.app.MainActivity
 import com.bibletounlock.app.R
 import com.bibletounlock.app.appContainer
 import com.bibletounlock.app.domain.DailyVerse
+import com.bibletounlock.app.ui.theme.DarkColors
+import com.bibletounlock.app.ui.theme.LightColors
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -70,6 +73,8 @@ private suspend fun <T> orNull(block: suspend () -> T): T? = try {
     null
 }
 
+private val WidgetColors = ColorProviders(light = LightColors, dark = DarkColors)
+
 class BankWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(Small, Wide, Tall))
 
@@ -78,7 +83,7 @@ class BankWidget : GlanceAppWidget() {
         provideContent {
             val version by refreshes.collectAsState()
             val data by produceState(initial, version) { value = load(context) }
-            GlanceTheme { Content(data) }
+            GlanceTheme(WidgetColors) { Content(data) }
         }
     }
 
@@ -93,21 +98,21 @@ class BankWidget : GlanceAppWidget() {
 private fun Content(data: WidgetData) {
     val context = LocalContext.current
     val size = LocalSize.current
-    val main = GlanceTheme.colors.onSurface
-    val quiet = GlanceTheme.colors.onSurfaceVariant
+    val main = GlanceTheme.colors.onPrimaryContainer
+    val quiet = GlanceTheme.colors.secondaryContainer
     Column(
         GlanceModifier
             .fillMaxSize()
             .appWidgetBackground()
-            .background(GlanceTheme.colors.widgetBackground)
-            .cornerRadius(16.dp)
+            .background(GlanceTheme.colors.primaryContainer)
+            .cornerRadius(28.dp)
             .clickable(actionStartActivity<MainActivity>())
-            .padding(12.dp),
+            .padding(16.dp),
     ) {
         Text(
             data.minutes?.let { context.getString(R.string.shell_widget_banked, it) }
                 ?: context.getString(R.string.app_name),
-            style = TextStyle(color = main, fontSize = 18.sp, fontWeight = FontWeight.Medium),
+            style = TextStyle(color = main, fontSize = 24.sp, fontWeight = FontWeight.Bold),
             maxLines = 1,
         )
         val streak = data.streak ?: 0

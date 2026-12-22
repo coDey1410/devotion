@@ -1,4 +1,6 @@
+<!-- The sun coming up over an open book. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#F1E9D8" android:pathData="M52,44C46,39 38,38 32,39V68C38,67 46,68 52,73Z" />
-    <path android:fillColor="#D9B878" android:pathData="M56,44C62,39 70,38 76,39V68C70,67 62,68 56,73Z" />
+    <path android:fillColor="#E3C496" android:pathData="M38,50A16,16 0 0 1 70,50C64,50 58,51.500 54,55C50,51.500 44,50 38,50Z" />
+    <path android:fillColor="#FBF6ED" android:pathData="M51.500,60C46,55 38,54 31,55.500C29.500,55.800 28.500,57 28.500,58.500V73.500C28.500,75.500 30,76.700 32,76.400C39,75.300 46,76.500 51.500,80.500Z" />
+    <path android:fillColor="#FBF6ED" android:pathData="M56.500,60C62,55 70,54 77,55.500C78.500,55.800 79.500,57 79.500,58.500V73.500C79.500,75.500 78,76.700 76,76.400C69,75.300 62,76.500 56.500,80.500Z" />
 </vector>

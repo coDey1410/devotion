@@ -1,4 +1,4 @@
-# Bible to Unlock
+# Devotion
 
 Android app: read a full Bible chapter, bank minutes, spend them on the apps you choose to lock.
 Offline, except for the optional chatbot.
@@ -10,9 +10,16 @@ Needs JDK 17 and Android SDK platform 36 (path in `local.properties`).
     export JAVA_HOME=~/Library/Java/JavaVirtualMachines/jdk-17.0.21.1+2/Contents/Home
     ./gradlew assembleDebug testDebugUnitTest
 
+The tests include `ScreensTest`, which opens the real app on a simulated phone and leaves a picture of each screen in
+`app/build/screens`. Its first run downloads Robolectric (about 370 MB, into `~/.gradle` and `~/.m2`).
+
 Install on a phone with USB debugging on:
 
     ~/Library/Android/sdk/platform-tools/adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+## Look
+Colours, type and shapes are in `ui/theme/Theme.kt`, all built from five palette colours; shared parts and motion are in
+`ui/theme/Components.kt`. The Outfit font is used under the SIL Open Font License (`docs/licenses/Outfit-OFL.txt`).
 
 ## Bible text
 Berean Standard Bible (public domain), from bible.helloao.org. Rebuild and check the bundled database with:

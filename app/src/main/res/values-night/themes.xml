@@ -1,0 +1,8 @@
+<resources>
+    <!-- Only seen for the moment before the first screen is drawn; matches ui/theme/Theme.kt. -->
+    <style name="Theme.Devotion" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <color name="window_background">#1B1812</color>
+</resources>

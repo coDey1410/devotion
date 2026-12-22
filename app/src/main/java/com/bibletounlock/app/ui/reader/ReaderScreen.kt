@@ -18,12 +18,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -40,6 +38,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -65,6 +66,7 @@ import com.bibletounlock.app.domain.ChapterRef
 import com.bibletounlock.app.reading.ReadingMemory
 import com.bibletounlock.app.speech.AndroidSpeechEngine
 import com.bibletounlock.app.speech.NarrationStatus
+import com.bibletounlock.app.ui.theme.BigButton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -316,10 +318,21 @@ private fun ChapterPager(
 private fun ProgressBar(pager: PagerState) {
     val pages = pager.pageCount
     val description = stringResource(R.string.reader_page_of, pager.currentPage + 1, pages)
-    LinearProgressIndicator(
-        progress = { ((pager.currentPage + pager.currentPageOffsetFraction + 1) / pages).coerceIn(0f, 1f) },
-        drawStopIndicator = {},
-        modifier = Modifier.fillMaxWidth().height(2.dp).semantics { contentDescription = description },
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    val fill = MaterialTheme.colorScheme.primary
+    Box(
+        Modifier
+            .padding(horizontal = 24.dp, vertical = 4.dp)
+            .fillMaxWidth()
+            .height(6.dp)
+            .semantics { contentDescription = description }
+            // Read while drawing: swiping between sections must not recompose the text.
+            .drawBehind {
+                val done = ((pager.currentPage + pager.currentPageOffsetFraction + 1) / pages).coerceIn(0f, 1f)
+                val round = CornerRadius(size.height / 2)
+                drawRoundRect(track, cornerRadius = round)
+                drawRoundRect(fill, size = Size(size.width * done, size.height), cornerRadius = round)
+            },
     )
 }
 
@@ -330,9 +343,7 @@ private fun SectionControls(index: Int, count: Int, goToPage: (Int) -> Unit) {
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Button(onClick = { goToPage(index + 1) }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.reader_next_section))
-    }
+    BigButton(stringResource(R.string.reader_next_section), { goToPage(index + 1) })
     if (index > 0) PreviousButton(index, goToPage)
 }
 

@@ -63,14 +63,16 @@ fun HomeScreen(onOpenChapter: (ChapterRef) -> Unit, onOpenApps: () -> Unit, onOp
         Column(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                // Before the scrolling, so that nothing focused can end up behind the title.
                 .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             NoticeCard(state.notice, viewModel::turnLockingOn, viewModel::refresh, onOpenChecklist)
             BankCard(state)
             PlanCard(state, onOpenChapter, viewModel::choosePlan)
+            StatTiles(state)
             state.verse?.let { VerseCard(it, onOpenChapter) }
             LockedAppsSection(state, onOpenApps)
             ActivitySection(state)

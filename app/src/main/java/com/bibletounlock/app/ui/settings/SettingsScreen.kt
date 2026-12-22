@@ -3,6 +3,8 @@ package com.bibletounlock.app.ui.settings
 import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -15,10 +17,14 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,8 +55,9 @@ import com.bibletounlock.app.domain.Familiarity
 import com.bibletounlock.app.domain.Settings
 import com.bibletounlock.app.domain.ThemeMode
 import com.bibletounlock.app.explain.ExplainPrompt
-import com.bibletounlock.app.ui.reader.KeyForm
 import com.bibletounlock.app.ui.checklist.AndroidPermissionReader
+import com.bibletounlock.app.ui.reader.KeyForm
+import com.bibletounlock.app.ui.theme.ColorBlock
 import kotlin.math.roundToInt
 
 @Composable
@@ -81,9 +88,10 @@ fun SettingsScreen(onOpenApps: () -> Unit, onOpenChecklist: () -> Unit) {
         Column(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                // Before the scrolling, so that nothing focused can end up behind the title.
                 .padding(padding)
-                .padding(16.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         ) {
             LockingSection(state, viewModel::update, onOpenApps, onOpenChecklist)
             ReadingSection(state, viewModel::update)
@@ -98,7 +106,10 @@ fun SettingsScreen(onOpenApps: () -> Unit, onOpenChecklist: () -> Unit) {
 private typealias Update = ((Settings) -> Settings) -> Unit
 
 @Composable
-private fun Group(title: String) = SectionTitle(title, Modifier.padding(top = 24.dp, bottom = 4.dp))
+private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
+    SectionTitle(title, Modifier.padding(start = 4.dp, top = 24.dp, bottom = 10.dp))
+    ColorBlock(Modifier.fillMaxWidth(), padding = PaddingValues(vertical = 8.dp), content = content)
+}
 
 @Composable
 private fun LockingSection(
@@ -107,61 +118,64 @@ private fun LockingSection(
     onOpenApps: () -> Unit,
     onOpenChecklist: () -> Unit,
 ) {
-    Group(stringResource(R.string.shell_settings_locking))
-    SwitchRow(
-        label = stringResource(R.string.shell_settings_locking_switch),
-        supporting = stringResource(
-            when (state.locking) {
-                LockingSummary.OFF -> R.string.shell_settings_locking_off
-                LockingSummary.NO_APPS -> R.string.shell_settings_locking_no_apps
-                LockingSummary.BLOCKED -> R.string.shell_settings_locking_blocked
-                LockingSummary.ON -> R.string.shell_settings_locking_on
-            },
-        ),
-        checked = state.settings.lockingEnabled,
-    ) { on -> update { it.copy(lockingEnabled = on) } }
-    LinkRow(stringResource(R.string.shell_settings_apps), null, onOpenApps)
-    LinkRow(
-        stringResource(R.string.shell_settings_checklist),
-        stringResource(R.string.shell_settings_checklist_body),
-        onOpenChecklist,
-    )
+    Group(stringResource(R.string.shell_settings_locking)) {
+        SwitchRow(
+            label = stringResource(R.string.shell_settings_locking_switch),
+            supporting = stringResource(
+                when (state.locking) {
+                    LockingSummary.OFF -> R.string.shell_settings_locking_off
+                    LockingSummary.NO_APPS -> R.string.shell_settings_locking_no_apps
+                    LockingSummary.BLOCKED -> R.string.shell_settings_locking_blocked
+                    LockingSummary.ON -> R.string.shell_settings_locking_on
+                },
+            ),
+            checked = state.settings.lockingEnabled,
+        ) { on -> update { it.copy(lockingEnabled = on) } }
+        LinkRow(stringResource(R.string.shell_settings_apps), null, onOpenApps)
+        LinkRow(
+            stringResource(R.string.shell_settings_checklist),
+            stringResource(R.string.shell_settings_checklist_body),
+            onOpenChecklist,
+        )
+    }
 }
 
 @Composable
 private fun ReadingSection(state: SettingsUiState, update: Update) {
     val settings = state.settings
-    Group(stringResource(R.string.shell_settings_reading))
-    ChoiceSetting(
-        title = stringResource(R.string.shell_settings_plan),
-        options = state.plans,
-        selected = state.plans.find { it.plan.id == settings.planId },
-        label = { planTitle(it.plan) },
-        supporting = { planEstimateText(it.estimatedDays, settings.dailyMinutes) },
-    ) { choice -> update { it.copy(planId = choice.plan.id) } }
-    ChoiceSetting(
-        title = stringResource(R.string.shell_settings_daily),
-        options = choicesWith(SettingChoices.dailyMinutes, settings.dailyMinutes),
-        selected = settings.dailyMinutes,
-        label = { dailyMinutesText(it) },
-    ) { minutes -> update { it.copy(dailyMinutes = minutes) } }
-    ChoiceSetting(
-        title = stringResource(R.string.shell_settings_familiarity),
-        options = Familiarity.entries,
-        selected = settings.familiarity,
-        label = { stringResource(it.labelRes) },
-    ) { level -> update { it.copy(familiarity = level) } }
+    Group(stringResource(R.string.shell_settings_reading)) {
+        ChoiceSetting(
+            title = stringResource(R.string.shell_settings_plan),
+            options = state.plans,
+            selected = state.plans.find { it.plan.id == settings.planId },
+            label = { planTitle(it.plan) },
+            supporting = { planEstimateText(it.estimatedDays, settings.dailyMinutes) },
+        ) { choice -> update { it.copy(planId = choice.plan.id) } }
+        ChoiceSetting(
+            title = stringResource(R.string.shell_settings_daily),
+            options = choicesWith(SettingChoices.dailyMinutes, settings.dailyMinutes),
+            selected = settings.dailyMinutes,
+            label = { dailyMinutesText(it) },
+        ) { minutes -> update { it.copy(dailyMinutes = minutes) } }
+        ChoiceSetting(
+            title = stringResource(R.string.shell_settings_familiarity),
+            options = Familiarity.entries,
+            selected = settings.familiarity,
+            label = { stringResource(it.labelRes) },
+        ) { level -> update { it.copy(familiarity = level) } }
+    }
 }
 
 @Composable
 private fun ExplainerSection(viewModel: SettingsViewModel) {
     val ready by viewModel.explainerReady.collectAsStateWithLifecycle()
     var open by rememberSaveable { mutableStateOf(false) }
-    Group(stringResource(R.string.explain_settings_title, ExplainPrompt.NAME))
-    LinkRow(
-        stringResource(R.string.explain_key_label),
-        ready?.let { stringResource(if (it) R.string.explain_settings_on else R.string.explain_settings_off) },
-    ) { open = true }
+    Group(stringResource(R.string.explain_settings_title, ExplainPrompt.NAME)) {
+        LinkRow(
+            stringResource(R.string.explain_key_label),
+            ready?.let { stringResource(if (it) R.string.explain_settings_on else R.string.explain_settings_off) },
+        ) { open = true }
+    }
     if (!open) return
     AlertDialog(
         onDismissRequest = { open = false },
@@ -186,49 +200,51 @@ private fun ExplainerSection(viewModel: SettingsViewModel) {
 
 @Composable
 private fun MinutesSection(settings: Settings, update: Update) {
-    Group(stringResource(R.string.shell_settings_minutes))
-    ChoiceSetting(
-        title = stringResource(R.string.shell_settings_reward),
-        options = choicesWith(SettingChoices.rewardMinutes, settings.rewardMinutes),
-        selected = settings.rewardMinutes,
-        label = { minutesText(it) },
-    ) { minutes -> update { it.copy(rewardMinutes = minutes) } }
-    ChoiceSetting(
-        title = stringResource(R.string.shell_settings_cap),
-        options = choicesWith(SettingChoices.bankCapMinutes, settings.bankCapMinutes),
-        selected = settings.bankCapMinutes,
-        label = { minutesText(it) },
-    ) { minutes -> update { it.copy(bankCapMinutes = minutes) } }
-    ChoiceSetting(
-        title = stringResource(R.string.shell_settings_peeks),
-        options = choicesWith(SettingChoices.peeksPerDay, settings.peeksPerDay),
-        selected = settings.peeksPerDay,
-        label = { pluralStringResource(R.plurals.shell_peeks, it, it) },
-        note = pluralStringResource(R.plurals.shell_settings_peeks_body, settings.peekMinutes, settings.peekMinutes),
-    ) { count -> update { it.copy(peeksPerDay = count) } }
-    ChoiceSetting(
-        title = stringResource(R.string.shell_settings_pause),
-        options = choicesWith(SettingChoices.pauseSeconds, settings.pauseSeconds),
-        selected = settings.pauseSeconds,
-        label = { pluralStringResource(R.plurals.shell_seconds, it, it) },
-    ) { seconds -> update { it.copy(pauseSeconds = seconds) } }
+    Group(stringResource(R.string.shell_settings_minutes)) {
+        ChoiceSetting(
+            title = stringResource(R.string.shell_settings_reward),
+            options = choicesWith(SettingChoices.rewardMinutes, settings.rewardMinutes),
+            selected = settings.rewardMinutes,
+            label = { minutesText(it) },
+        ) { minutes -> update { it.copy(rewardMinutes = minutes) } }
+        ChoiceSetting(
+            title = stringResource(R.string.shell_settings_cap),
+            options = choicesWith(SettingChoices.bankCapMinutes, settings.bankCapMinutes),
+            selected = settings.bankCapMinutes,
+            label = { minutesText(it) },
+        ) { minutes -> update { it.copy(bankCapMinutes = minutes) } }
+        ChoiceSetting(
+            title = stringResource(R.string.shell_settings_peeks),
+            options = choicesWith(SettingChoices.peeksPerDay, settings.peeksPerDay),
+            selected = settings.peeksPerDay,
+            label = { pluralStringResource(R.plurals.shell_peeks, it, it) },
+            note = pluralStringResource(R.plurals.shell_settings_peeks_body, settings.peekMinutes, settings.peekMinutes),
+        ) { count -> update { it.copy(peeksPerDay = count) } }
+        ChoiceSetting(
+            title = stringResource(R.string.shell_settings_pause),
+            options = choicesWith(SettingChoices.pauseSeconds, settings.pauseSeconds),
+            selected = settings.pauseSeconds,
+            label = { pluralStringResource(R.plurals.shell_seconds, it, it) },
+        ) { seconds -> update { it.copy(pauseSeconds = seconds) } }
+    }
 }
 
 @Composable
 private fun AppearanceSection(settings: Settings, update: Update) {
-    Group(stringResource(R.string.shell_settings_appearance))
-    ChoiceSetting(
-        title = stringResource(R.string.shell_settings_theme),
-        options = ThemeMode.entries,
-        selected = settings.themeMode,
-        label = { stringResource(it.labelRes) },
-    ) { mode -> update { it.copy(themeMode = mode) } }
-    if (Build.VERSION.SDK_INT >= 31) {
-        SwitchRow(stringResource(R.string.shell_settings_dynamic), null, settings.dynamicColor) { on ->
-            update { it.copy(dynamicColor = on) }
+    Group(stringResource(R.string.shell_settings_appearance)) {
+        ChoiceSetting(
+            title = stringResource(R.string.shell_settings_theme),
+            options = ThemeMode.entries,
+            selected = settings.themeMode,
+            label = { stringResource(it.labelRes) },
+        ) { mode -> update { it.copy(themeMode = mode) } }
+        if (Build.VERSION.SDK_INT >= 31) {
+            SwitchRow(stringResource(R.string.shell_settings_dynamic), null, settings.dynamicColor) { on ->
+                update { it.copy(dynamicColor = on) }
+            }
         }
+        TextSizeSetting(settings.textScale) { scale -> update { it.copy(textScale = scale) } }
     }
-    TextSizeSetting(settings.textScale) { scale -> update { it.copy(textScale = scale) } }
 }
 
 @Composable
@@ -237,7 +253,7 @@ private fun TextSizeSetting(saved: Float, onSave: (Float) -> Unit) {
     val title = stringResource(R.string.shell_settings_text_size)
     val percent = stringResource(R.string.shell_settings_text_percent, (scale * 100).roundToInt())
     val base = MaterialTheme.typography.bodyLarge
-    Column(Modifier.padding(vertical = 8.dp)) {
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
         RowText(title, percent)
         Slider(
             value = scale,
@@ -245,6 +261,7 @@ private fun TextSizeSetting(saved: Float, onSave: (Float) -> Unit) {
             onValueChangeFinished = { onSave(scale) },
             valueRange = 0.8f..1.6f,
             steps = 7,
+            colors = SliderDefaults.colors(inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant),
             modifier = Modifier.semantics { contentDescription = title },
         )
         Text(
@@ -260,17 +277,18 @@ private fun AboutSection() {
     val version = remember {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
     }
-    Group(stringResource(R.string.shell_settings_about))
-    val spaced = Modifier.padding(vertical = 8.dp)
-    RowText(stringResource(R.string.shell_about_privacy_title), stringResource(R.string.shell_about_privacy, ExplainPrompt.NAME), spaced)
-    RowText(stringResource(R.string.shell_about_bible_title), stringResource(R.string.shell_about_bible), spaced)
-    RowText(stringResource(R.string.shell_about_intros_title), stringResource(R.string.shell_about_intros), spaced)
-    Text(
-        stringResource(R.string.shell_about_version, version),
-        spaced,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    Group(stringResource(R.string.shell_settings_about)) {
+        val spaced = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+        RowText(stringResource(R.string.shell_about_privacy_title), stringResource(R.string.shell_about_privacy, ExplainPrompt.NAME), spaced)
+        RowText(stringResource(R.string.shell_about_bible_title), stringResource(R.string.shell_about_bible), spaced)
+        RowText(stringResource(R.string.shell_about_intros_title), stringResource(R.string.shell_about_intros), spaced)
+        Text(
+            stringResource(R.string.shell_about_version, version),
+            spaced,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable
@@ -280,7 +298,7 @@ private fun SwitchRow(label: String, supporting: String?, checked: Boolean, onCh
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
-            .padding(vertical = 8.dp),
+            .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RowText(label, supporting, Modifier.weight(1f).padding(end = 16.dp))
@@ -295,9 +313,16 @@ private fun LinkRow(label: String, supporting: String?, onClick: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 8.dp),
+            .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-    ) { RowText(label, supporting, Modifier.weight(1f)) }
+    ) {
+        RowText(label, supporting, Modifier.weight(1f))
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /** A row showing the current value that opens a single-choice dialog. */

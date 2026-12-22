@@ -1,3 +1,8 @@
 <resources>
-    <style name="Theme.BibleToUnlock" parent="android:Theme.Material.NoActionBar" />
+    <!-- Only seen for the moment before the first screen is drawn; matches ui/theme/Theme.kt. -->
+    <style name="Theme.Devotion" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <color name="window_background">#FBF6ED</color>
 </resources>

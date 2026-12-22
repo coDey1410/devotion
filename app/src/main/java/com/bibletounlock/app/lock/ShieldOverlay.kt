@@ -104,7 +104,7 @@ class ShieldOverlay(
     @androidx.compose.runtime.Composable
     private fun Content(root: View) {
         AppTheme(settings.themeMode, settings.dynamicColor) {
-            val lightBackground = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+            val lightBackground = MaterialTheme.colorScheme.primaryContainer.luminance() > 0.5f
             SideEffect { if (Build.VERSION.SDK_INT >= 30) setBarIcons(root, lightBackground) }
             shown?.let { ShieldScreen(it, actions) }
         }

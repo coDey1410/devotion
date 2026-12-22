@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -56,8 +57,11 @@ class ListenActions(
 
 @Composable
 fun ListenBar(state: NarrationState, actions: ListenActions) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp)) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = CornerSize(0), bottomEnd = CornerSize(0)),
+    ) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 12.dp)) {
             when (state.status) {
                 NarrationStatus.NO_VOICE -> Problem(R.string.reader_listen_no_voice, showSettings = true)
                 NarrationStatus.FAILED -> Problem(R.string.reader_listen_failed, showSettings = false)
@@ -87,7 +91,7 @@ fun ListenBar(state: NarrationState, actions: ListenActions) {
 @Composable
 private fun PlayButton(status: NarrationStatus, actions: ListenActions) {
     val active = status == NarrationStatus.PLAYING || status == NarrationStatus.PREPARING
-    FilledIconButton(onClick = if (active) actions.onPause else actions.onPlay, modifier = Modifier.size(56.dp)) {
+    FilledIconButton(onClick = if (active) actions.onPause else actions.onPlay, modifier = Modifier.size(64.dp)) {
         when (status) {
             NarrationStatus.PREPARING -> {
                 val label = stringResource(R.string.reader_listen_preparing)

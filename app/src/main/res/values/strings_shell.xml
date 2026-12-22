@@ -21,7 +21,7 @@
 
     <!-- Onboarding -->
     <string name="shell_onb_progress">Step %1$d of %2$d</string>
-    <string name="shell_onb_welcome_title">Read a chapter, bank some minutes</string>
+    <string name="shell_onb_welcome_title">Read first.\nScroll later.</string>
     <string name="shell_onb_welcome_body">You choose the apps you would like to use less. They open when you have minutes banked, and you bank minutes by reading the Bible.</string>
     <string name="shell_onb_loop_1_title">Read</string>
     <string name="shell_onb_loop_1_body">Read a full chapter at your own pace.</string>
@@ -89,31 +89,31 @@
     </plurals>
 
     <!-- Home -->
-    <string name="shell_home_title">Home</string>
+    <string name="shell_home_title">Today</string>
     <string name="shell_home_banked">%1$d min banked</string>
+    <string name="shell_home_banked_unit">min banked</string>
+    <string name="shell_home_cap">Your bank holds up to %1$d min</string>
     <string name="shell_home_banked_under">Under 1 min banked</string>
-    <plurals name="shell_home_peeks">
-        <item quantity="one">%1$d short peek left today</item>
-        <item quantity="other">%1$d short peeks left today</item>
+    <plurals name="shell_home_peeks_unit">
+        <item quantity="one">short peek left today</item>
+        <item quantity="other">short peeks left today</item>
     </plurals>
     <string name="shell_home_next">Next in %1$s</string>
-    <string name="shell_home_read">Read %1$s</string>
-    <plurals name="shell_home_reward">
-        <item quantity="one">Banks up to %1$d minute</item>
-        <item quantity="other">Banks up to %1$d minutes</item>
+    <plurals name="shell_home_read_for">
+        <item quantity="one">Read and bank up to %1$d min</item>
+        <item quantity="other">Read and bank up to %1$d min</item>
     </plurals>
     <string name="shell_home_plan_progress">%1$d of %2$d chapters read</string>
     <plurals name="shell_home_plan_left">
-        <item quantity="one">About %1$d day left at your pace</item>
-        <item quantity="other">About %1$d days left at your pace</item>
+        <item quantity="one">About %1$d day left</item>
+        <item quantity="other">About %1$d days left</item>
     </plurals>
     <string name="shell_home_plan_done">You have finished %1$s. Choose what to read next.</string>
-    <plurals name="shell_home_streak">
-        <item quantity="one">%1$d day of reading</item>
-        <item quantity="other">%1$d days of reading in a row</item>
+    <plurals name="shell_home_streak_unit">
+        <item quantity="one">day streak</item>
+        <item quantity="other">day streak</item>
     </plurals>
     <string name="shell_home_verse">Verse for today</string>
-    <string name="shell_home_verse_open">Read the chapter</string>
     <string name="shell_home_apps">Locked apps</string>
     <string name="shell_home_apps_manage">Manage</string>
     <string name="shell_home_apps_empty">No apps chosen yet.</string>

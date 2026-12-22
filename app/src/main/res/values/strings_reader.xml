@@ -28,10 +28,10 @@
     <!-- Verse sheet -->
     <string name="reader_footnotes">Footnotes</string>
     <string name="reader_highlight">Highlight</string>
-    <string name="reader_highlight_amber">Amber</string>
-    <string name="reader_highlight_sage">Sage</string>
-    <string name="reader_highlight_sky">Sky</string>
-    <string name="reader_highlight_rose">Rose</string>
+    <string name="reader_highlight_amber">Sand</string>
+    <string name="reader_highlight_sage">Stone</string>
+    <string name="reader_highlight_sky">Sky blue</string>
+    <string name="reader_highlight_rose">Rust</string>
     <string name="reader_highlight_clear">Clear highlight</string>
     <string name="reader_note">Your note</string>
     <string name="reader_save">Save</string>

@@ -88,7 +88,7 @@ data class Settings(
     val peeksPerDay: Int = 3,
     val pauseSeconds: Int = 4,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val dynamicColor: Boolean = true,
+    val dynamicColor: Boolean = false,
     /** Reader text scale, 0.8..1.6. */
     val textScale: Float = 1f,
     /** Read-aloud speed, 0.75..2. */

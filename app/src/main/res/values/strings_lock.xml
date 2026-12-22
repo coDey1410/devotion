@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lock_window_title">Bible to Unlock pause screen</string>
+    <string name="lock_window_title">Devotion pause screen</string>
 
     <string name="lock_empty_title">No minutes banked for %1$s</string>
     <string name="lock_empty_body">Read a chapter to bank more minutes, then come back to %1$s.</string>

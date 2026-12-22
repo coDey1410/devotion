@@ -2,31 +2,66 @@ package com.bibletounlock.app.ui.nav
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -44,6 +79,7 @@ import com.bibletounlock.app.ui.notes.NotesScreen
 import com.bibletounlock.app.ui.onboarding.OnboardingScreen
 import com.bibletounlock.app.ui.reader.ReaderScreen
 import com.bibletounlock.app.ui.settings.SettingsScreen
+import com.bibletounlock.app.ui.theme.bouncy
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -94,27 +130,23 @@ fun AppNav(onboardingDone: Boolean, openReader: Boolean, onReaderOpened: () -> U
         }
     }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp),
-        bottomBar = {
-            if (tabs.any { it.route == route }) {
-                NavigationBar {
-                    tabs.forEach { tab ->
-                        val painter = tab.icon?.let { rememberVectorPainter(it) } ?: painterResource(tab.drawable)
-                        NavigationBarItem(
-                            selected = route == tab.route,
-                            onClick = { nav.openTab(tab.route) },
-                            icon = { Icon(painter, contentDescription = null) },
-                            label = { Text(stringResource(tab.label)) },
-                        )
-                    }
-                }
-            }
-        },
-    ) { padding ->
-        Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
-            val openChapter: (ChapterRef) -> Unit = { nav.navigate(Routes.reader(it)) { launchSingleTop = true } }
-            NavHost(nav, startDestination = start) {
+    // The bar floats above the screens, so showing or hiding it never lays them out again in the middle of a transition.
+    var barHeight by remember { mutableIntStateOf(0) }
+    val tabRoom = Modifier
+        .padding(bottom = with(LocalDensity.current) { barHeight.toDp() })
+        .consumeWindowInsets(WindowInsets.navigationBars)
+    val openChapter: (ChapterRef) -> Unit = { nav.navigate(Routes.reader(it)) { launchSingleTop = true } }
+
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box {
+            NavHost(
+                nav,
+                startDestination = start,
+                enterTransition = { if (betweenTabs()) fadeIn(tween(180)) + scaleIn(tween(220), 0.98f) else slideIn(1) },
+                exitTransition = { if (betweenTabs()) fadeOut(tween(90)) else slideOut(-1) },
+                popEnterTransition = { if (betweenTabs()) fadeIn(tween(180)) else slideIn(-1) },
+                popExitTransition = { if (betweenTabs()) fadeOut(tween(90)) else slideOut(1) },
+            ) {
                 composable(Routes.ONBOARDING) {
                     OnboardingScreen(onDone = { startReading ->
                         nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
@@ -122,15 +154,15 @@ fun AppNav(onboardingDone: Boolean, openReader: Boolean, onReaderOpened: () -> U
                     })
                 }
                 composable(Routes.HOME) {
-                    HomeScreen(openChapter, { nav.navigate(Routes.APPS) }, { nav.navigate(Routes.CHECKLIST) })
+                    Box(tabRoom) { HomeScreen(openChapter, { nav.navigate(Routes.APPS) }, { nav.navigate(Routes.CHECKLIST) }) }
                 }
-                composable(Routes.LIBRARY) { LibraryScreen(openChapter) }
+                composable(Routes.LIBRARY) { Box(tabRoom) { LibraryScreen(openChapter) } }
                 composable(Routes.NOTES) {
                     // NotesScreen hands the exact verse to the reader itself; the route only needs the chapter.
-                    NotesScreen(onOpenVerse = { openChapter(ChapterRef(it.bookId, it.chapter)) })
+                    Box(tabRoom) { NotesScreen(onOpenVerse = { openChapter(ChapterRef(it.bookId, it.chapter)) }) }
                 }
                 composable(Routes.SETTINGS) {
-                    SettingsScreen({ nav.navigate(Routes.APPS) }, { nav.navigate(Routes.CHECKLIST) })
+                    Box(tabRoom) { SettingsScreen({ nav.navigate(Routes.APPS) }, { nav.navigate(Routes.CHECKLIST) }) }
                 }
                 composable(Routes.APPS) { AppsScreen(onBack = { nav.popBackStack() }) }
                 composable(Routes.CHECKLIST) { ChecklistScreen(onBack = { nav.popBackStack() }) }
@@ -148,7 +180,76 @@ fun AppNav(onboardingDone: Boolean, openReader: Boolean, onReaderOpened: () -> U
                     )
                 }
             }
+            AnimatedVisibility(
+                visible = isTab(route),
+                enter = slideInVertically(tween(MOVE)) { it } + fadeIn(),
+                exit = slideOutVertically(tween(MOVE)) { it } + fadeOut(),
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) { TabBar(route, { nav.openTab(it) }, { barHeight = it }) }
         }
+    }
+}
+
+private const val MOVE = 320
+
+private fun isTab(route: String?) = tabs.any { it.route == route }
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() =
+    isTab(initialState.destination.route) && isTab(targetState.destination.route)
+
+/** [from] is 1 for the right-hand side and -1 for the left. */
+private fun slideIn(from: Int) = slideInHorizontally(tween(MOVE)) { it / 5 * from } + fadeIn(tween(MOVE))
+
+private fun slideOut(to: Int) = slideOutHorizontally(tween(MOVE)) { it / 5 * to } + fadeOut(tween(MOVE / 2))
+
+@Composable
+private fun TabBar(current: String?, onOpen: (String) -> Unit, onHeight: (Int) -> Unit) {
+    val ground = MaterialTheme.colorScheme.background
+    Column {
+        // Lets the content fade out above the bar instead of being cut off.
+        Box(Modifier.fillMaxWidth().height(28.dp).background(Brush.verticalGradient(listOf(ground.copy(alpha = 0f), ground))))
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .onSizeChanged { onHeight(it.height) }
+                .background(ground)
+                .navigationBarsPadding()
+                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+        ) {
+            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Row(Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(6.dp).selectableGroup()) {
+                    tabs.forEach { tab -> TabItem(tab, tab.route == current, Modifier.weight(1f)) { onOpen(tab.route) } }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabItem(tab: Tab, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val source = remember { MutableInteractionSource() }
+    val fill by animateColorAsState(if (selected) colors.secondaryContainer else colors.surfaceContainerHigh, label = "fill")
+    val tint by animateColorAsState(if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant, label = "tint")
+    val painter = tab.icon?.let { rememberVectorPainter(it) } ?: painterResource(tab.drawable)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .bouncy(source, pressed = 0.92f)
+            .clip(MaterialTheme.shapes.large)
+            .background(fill)
+            .selectable(selected, source, ripple(), role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+    ) {
+        Icon(painter, contentDescription = null, tint = tint)
+        // Shrinks rather than cuts off a label when the phone's text size is large.
+        BasicText(
+            stringResource(tab.label),
+            style = MaterialTheme.typography.labelMedium.copy(color = tint),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 13.sp, stepSize = 0.5.sp),
+        )
     }
 }
 

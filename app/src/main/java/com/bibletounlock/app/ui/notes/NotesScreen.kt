@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -86,7 +87,7 @@ fun NotesScreen(onOpenVerse: (VerseRef) -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.reader_notes_title)) },
+                title = { Text(stringResource(R.string.reader_notes_title), style = MaterialTheme.typography.headlineLarge) },
                 actions = {
                     if (!entries.isNullOrEmpty()) {
                         val description = stringResource(R.string.reader_notes_export_description)
@@ -163,11 +164,16 @@ private fun exportLabels() = ExportLabels(
 @Composable
 private fun NoteCard(entry: NoteEntry, onOpen: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     val color = entry.annotation.color
-    Card(onClick = onOpen, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.padding(start = 16.dp, top = 8.dp, end = 4.dp)) {
+    Card(
+        onClick = onOpen,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(start = 20.dp, top = 8.dp, end = 8.dp)) {
             Text(
                 entry.reference,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f).align(Alignment.CenterVertically),
             )
             IconButton(onClick = onDelete) {
@@ -176,7 +182,7 @@ private fun NoteCard(entry: NoteEntry, onOpen: () -> Unit, onDelete: () -> Unit,
         }
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
         ) {
             val highlighted = color?.let { stringResource(R.string.reader_notes_highlighted, stringResource(it.nameRes)) }
             Text(
@@ -202,12 +208,13 @@ private fun EmptyNotes() {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.verticalScroll(rememberScrollState()).padding(32.dp).widthIn(max = 480.dp),
+        modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 96.dp).widthIn(max = 480.dp),
     ) {
-        Text(stringResource(R.string.reader_notes_empty_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.reader_notes_empty_title), style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
         Text(
             stringResource(R.string.reader_notes_empty_body),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }

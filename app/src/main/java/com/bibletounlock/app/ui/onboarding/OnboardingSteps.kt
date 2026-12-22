@@ -1,9 +1,8 @@
 package com.bibletounlock.app.ui.onboarding
 
 import android.os.Build
-import androidx.compose.foundation.background
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -11,11 +10,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -30,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
@@ -59,12 +57,14 @@ import com.bibletounlock.app.ui.settings.dailyMinutesText
 import com.bibletounlock.app.ui.settings.labelRes
 import com.bibletounlock.app.ui.settings.planEstimateText
 import com.bibletounlock.app.ui.settings.planTitle
+import com.bibletounlock.app.ui.theme.ColorBlock
+import com.bibletounlock.app.ui.theme.FatBar
 
 private const val MAX_BARS = 8
 
 @Composable
 private fun Title(text: String) {
-    Text(text, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+    Text(text, style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
 }
 
 @Composable
@@ -82,12 +82,23 @@ private fun StepColumn(title: String, content: @Composable ColumnScope.() -> Uni
 fun WelcomeStep() = StepColumn(stringResource(R.string.shell_onb_welcome_title)) {
     val reward = Settings().rewardMinutes
     Text(stringResource(R.string.shell_onb_welcome_body), style = MaterialTheme.typography.bodyLarge)
-    RowText(stringResource(R.string.shell_onb_loop_1_title), stringResource(R.string.shell_onb_loop_1_body))
-    RowText(
-        stringResource(R.string.shell_onb_loop_2_title),
-        pluralStringResource(R.plurals.shell_onb_loop_2_body, reward, reward),
-    )
-    RowText(stringResource(R.string.shell_onb_loop_3_title), stringResource(R.string.shell_onb_loop_3_body))
+    val colors = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LoopBlock(R.string.shell_onb_loop_1_title, stringResource(R.string.shell_onb_loop_1_body), colors.primaryContainer, colors.onPrimaryContainer)
+        LoopBlock(
+            R.string.shell_onb_loop_2_title, pluralStringResource(R.plurals.shell_onb_loop_2_body, reward, reward),
+            colors.secondaryContainer, colors.onSecondaryContainer,
+        )
+        LoopBlock(R.string.shell_onb_loop_3_title, stringResource(R.string.shell_onb_loop_3_body), colors.tertiaryContainer, colors.onTertiaryContainer)
+    }
+}
+
+@Composable
+private fun LoopBlock(@StringRes title: Int, body: String, color: Color, contentColor: Color) {
+    ColorBlock(Modifier.fillMaxWidth(), color, contentColor) {
+        Text(stringResource(title), style = MaterialTheme.typography.headlineMedium)
+        Text(body, style = MaterialTheme.typography.bodyLarge)
+    }
 }
 
 @Composable
@@ -148,12 +159,7 @@ fun UsageResultsStep(usage: List<AppUsage>?) = StepColumn(stringResource(R.strin
                     resources.durationText(bar.dailyAverageSeconds),
                 ),
             )
-            Box(
-                Modifier
-                    .fillMaxWidth(bar.fraction)
-                    .height(8.dp)
-                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp)),
-            )
+            FatBar(bar.fraction)
         }
     }
 }

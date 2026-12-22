@@ -38,6 +38,7 @@ import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val balanceSeconds: Long,
+    val bankCapMinutes: Int,
     val peeksLeft: Int,
     val rewardMinutes: Int,
     val plan: PlanStatus,
@@ -95,6 +96,7 @@ class HomeViewModel(
         val time = localTime(live.now)
         return HomeUiState(
             balanceSeconds = bank.balance,
+            bankCapMinutes = rules.settings.bankCapMinutes,
             peeksLeft = bank.peeks,
             rewardMinutes = rules.settings.rewardMinutes,
             plan = reading.plan,

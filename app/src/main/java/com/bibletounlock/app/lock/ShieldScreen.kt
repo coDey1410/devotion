@@ -4,6 +4,7 @@ import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +21,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -37,6 +40,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -57,20 +61,23 @@ internal fun ShieldScreen(state: ShieldState.Visible, actions: ShieldOverlay.Act
     }
     val ready = secondsLeft == 0
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.primaryContainer) {
         Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
             Column(
                 Modifier.widthIn(max = 480.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                BreathingCircle(state.id, pauseSeconds)
-                Spacer(Modifier.size(12.dp))
-                Text(
-                    if (ready) "" else pluralStringResource(R.plurals.lock_pause_seconds, secondsLeft, secondsLeft),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.size(20.dp))
+                Box(contentAlignment = Alignment.Center) {
+                    BreathingCircle(state.id, pauseSeconds)
+                    val spoken = pluralStringResource(R.plurals.lock_pause_seconds, secondsLeft, secondsLeft)
+                    Text(
+                        if (ready) "" else "$secondsLeft",
+                        style = MaterialTheme.typography.displayMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = if (ready) Modifier else Modifier.semantics { contentDescription = spoken },
+                    )
+                }
+                Spacer(Modifier.size(32.dp))
                 Message(state)
                 Spacer(Modifier.size(28.dp))
                 Choices(state, ready, actions)
@@ -90,7 +97,7 @@ private fun Message(state: ShieldState.Visible) {
     Text(
         stringResource(title, app),
         Modifier.semantics { heading() },
-        style = MaterialTheme.typography.headlineSmall,
+        style = MaterialTheme.typography.displaySmall,
         textAlign = TextAlign.Center,
     )
     state.opensToday?.takeIf { it > 0 }?.let { opens ->
@@ -98,7 +105,6 @@ private fun Message(state: ShieldState.Visible) {
         Text(
             pluralStringResource(R.plurals.lock_opens_today, opens, app, opens),
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }
@@ -109,16 +115,27 @@ private fun Message(state: ShieldState.Visible) {
 @Composable
 private fun Choices(state: ShieldState.Visible, ready: Boolean, actions: ShieldOverlay.Actions) {
     val waiting = stringResource(R.string.lock_button_waiting)
-    val button = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+    val button = Modifier.fillMaxWidth().heightIn(min = 56.dp)
     val gated = if (ready) button else button.semantics { stateDescription = waiting }
+    val onBlock = LocalContentColor.current
+    val main = ButtonDefaults.buttonColors(
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        disabledContainerColor = onBlock.copy(alpha = 0.16f),
+        disabledContentColor = onBlock.copy(alpha = 0.7f),
+    )
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
         if (state.reason == ShieldReason.CONSCIOUS_PAUSE) {
-            Button(actions::continueUse, gated, enabled = ready) { ButtonText(continueLabel(state.balanceSeconds)) }
+            Button(actions::continueUse, gated, enabled = ready, colors = main) { ButtonText(continueLabel(state.balanceSeconds)) }
         } else {
             val read = if (state.reason == ShieldReason.QUIET_WINDOW) R.string.lock_read_and_bank else R.string.lock_read_to_unlock
-            Button(actions::read, gated, enabled = ready) { ButtonText(stringResource(read)) }
+            Button(actions::read, gated, enabled = ready, colors = main) { ButtonText(stringResource(read)) }
             if (state.peeksLeft > 0) {
-                OutlinedButton(actions::peek, gated, enabled = ready) {
+                OutlinedButton(
+                    actions::peek, gated, enabled = ready,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = onBlock, disabledContentColor = onBlock.copy(alpha = 0.7f)),
+                    border = BorderStroke(2.dp, onBlock.copy(alpha = 0.5f)),
+                ) {
                     ButtonText(pluralStringResource(R.plurals.lock_peek, state.peekMinutes, state.peekMinutes))
                 }
             }
@@ -128,18 +145,17 @@ private fun Choices(state: ShieldState.Visible, ready: Boolean, actions: ShieldO
                 } else {
                     stringResource(R.string.lock_no_peeks_left)
                 },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
         }
         // Leaving is never delayed.
-        TextButton(actions::goHome, button) { ButtonText(stringResource(R.string.lock_leave)) }
+        TextButton(actions::goHome, button, colors = ButtonDefaults.textButtonColors(contentColor = onBlock)) { ButtonText(stringResource(R.string.lock_leave)) }
     }
 }
 
 @Composable
-private fun ButtonText(text: String) = Text(text, textAlign = TextAlign.Center)
+private fun ButtonText(text: String) = Text(text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
 
 @Composable
 private fun continueLabel(balanceSeconds: Long): String {
@@ -167,9 +183,9 @@ private fun BreathingCircle(id: Long, seconds: Int) {
         }
     }
     Box(
-        Modifier.size(140.dp)
+        Modifier.size(168.dp)
             .graphicsLayer { scaleX = size.value; scaleY = size.value }
-            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+            .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
     )
 }
 

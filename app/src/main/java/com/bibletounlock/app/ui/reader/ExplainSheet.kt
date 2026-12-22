@@ -1,7 +1,15 @@
 package com.bibletounlock.app.ui.reader
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -10,7 +18,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -18,7 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,8 +47,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -55,6 +66,8 @@ import com.bibletounlock.app.R
 import com.bibletounlock.app.explain.ChatMessage
 import com.bibletounlock.app.explain.ExplainProblem
 import com.bibletounlock.app.explain.ExplainPrompt
+import kotlin.math.PI
+import kotlin.math.sin
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,11 +81,23 @@ fun ExplainSheet(
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.imePadding().padding(start = 24.dp, end = 24.dp, bottom = 16.dp)) {
-            Text(
-                ExplainPrompt.NAME,
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(bottom = 12.dp).semantics { heading() },
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(bottom = 16.dp),
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.size(44.dp).background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape).clearAndSetSemantics {},
+                ) {
+                    Text(
+                        ExplainPrompt.NAME.take(1),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
+                }
+                Text(ExplainPrompt.NAME, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+            }
             Conversation(state, onRetry, onSaveKey, Modifier.weight(1f, fill = false))
             if (state.problem != ExplainProblem.NO_KEY) {
                 if (state.writing == null && state.problem == null) Suggestions(onAsk)
@@ -110,7 +135,7 @@ private fun Conversation(state: ExplainState, onRetry: () -> Unit, onSaveKey: (S
 @Composable
 private fun Quote(topic: ExplainTopic) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = MaterialTheme.shapes.medium) {
-        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(18.dp)) {
             Text(topic.reference, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Text(
                 topic.text,
@@ -127,7 +152,7 @@ private fun Message(message: ChatMessage) {
     if (!message.fromReader) return Answer(message.text)
     Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
         Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.large) {
-            Text(message.text, Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+            Text(message.text, Modifier.widthIn(max = 300.dp).padding(horizontal = 18.dp, vertical = 12.dp))
         }
     }
 }
@@ -140,9 +165,17 @@ private fun Answer(text: String) {
 @Composable
 private fun Thinking() {
     val description = stringResource(R.string.explain_thinking, ExplainPrompt.NAME)
-    CircularProgressIndicator(
-        Modifier.size(24.dp).semantics { contentDescription = description; liveRegion = LiveRegionMode.Polite },
-    )
+    val color = MaterialTheme.colorScheme.primary
+    val time = rememberInfiniteTransition(label = "thinking").animateFloat(0f, 1f, infiniteRepeatable(tween(1_000, easing = LinearEasing)), "dots")
+    Canvas(
+        Modifier.size(52.dp, 28.dp).semantics { contentDescription = description; liveRegion = LiveRegionMode.Polite },
+    ) {
+        val radius = 5.dp.toPx()
+        repeat(3) { dot ->
+            val lift = sin((time.value - dot * 0.15f) * 2 * PI.toFloat()).coerceAtLeast(0f)
+            drawCircle(color, radius, Offset(radius + dot * radius * 3.4f, size.height / 2 + radius - lift * radius * 1.8f))
+        }
+    }
 }
 
 @Composable
@@ -201,6 +234,7 @@ private fun QuestionField(enabled: Boolean, onAsk: (String) -> Unit) {
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
         keyboardActions = KeyboardActions(onSend = { send() }),
         maxLines = 4,
+        shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     )
 }

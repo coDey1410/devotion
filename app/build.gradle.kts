@@ -29,6 +29,17 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            // ScreensTest runs the real app with its whole Bible.
+            all {
+                it.maxHeapSize = "2g"
+                // On JDK 17 for Apple silicon, the JIT compiler can turn the loop in this AndroidX function into an endless one.
+                it.jvmArgs("-XX:CompileCommand=exclude,androidx.collection.MutableScatterMap::findInsertIndex")
+            }
+        }
+    }
 }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
@@ -59,4 +70,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test)
+    testImplementation(libs.robolectric)
 }

@@ -22,7 +22,7 @@ internal object SettingsKeys {
     val peeksPerDay = intPreferencesKey("peeks_per_day")
     val pauseSeconds = intPreferencesKey("pause_seconds")
     val themeMode = stringPreferencesKey("theme_mode")
-    val dynamicColor = booleanPreferencesKey("dynamic_color")
+    val dynamicColor = booleanPreferencesKey("wallpaper_colors")
     val textScale = floatPreferencesKey("text_scale")
     val speechRate = floatPreferencesKey("speech_rate")
 }

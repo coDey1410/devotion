@@ -1,12 +1,18 @@
 package com.bibletounlock.app.ui.reader
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -14,7 +20,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -31,6 +44,9 @@ import com.bibletounlock.app.reading.ChoiceQuestion
 import com.bibletounlock.app.reading.QuestionKind
 import com.bibletounlock.app.reading.ReadingGate
 import com.bibletounlock.app.reading.TakeawayCheck
+import com.bibletounlock.app.ui.theme.BigButton
+import com.bibletounlock.app.ui.theme.Confetti
+import com.bibletounlock.app.ui.theme.butterButton
 
 class CompletionActions(
     val onGoToPage: (Int) -> Unit,
@@ -54,29 +70,39 @@ fun CompletionPanel(
     actions: CompletionActions,
     modifier: Modifier = Modifier,
 ) {
+    val done = check as? CheckState.Done
+    val color by animateColorAsState(
+        if (done != null) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer, label = "panel",
+    )
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = color,
+        contentColor = if (done != null) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
         shape = MaterialTheme.shapes.large,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            val heading = if (check is CheckState.Done) {
-                stringResource(R.string.reader_done_title)
-            } else {
-                stringResource(R.string.reader_end_title, title)
+        Box {
+            if (done?.credit?.outcome == CreditOutcome.GRANTED || done?.credit?.outcome == CreditOutcome.FILLED_BANK) {
+                Celebration(Modifier.matchParentSize())
             }
-            Text(heading, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            when {
-                check is CheckState.Done -> Finished(check.credit, next, actions)
-                check is CheckState.Saving -> Saving()
-                check is CheckState.SaveFailed -> {
-                    Announced(stringResource(R.string.reader_save_failed))
-                    Button(onClick = actions.onRetry) { Text(stringResource(R.string.reader_try_again)) }
+            Column(Modifier.padding(24.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val heading = if (check is CheckState.Done) {
+                    stringResource(R.string.reader_done_title)
+                } else {
+                    stringResource(R.string.reader_end_title, title)
                 }
-                gate == null || !gate.isMet -> gate?.let { NotYet(it, actions.onGoToPage) }
-                check is CheckState.Choosing -> Choices(check.choiceUnavailable, actions.onChoose)
-                check is CheckState.Question -> QuestionCard(title, check.question, check.afterMiss, actions)
-                check is CheckState.Takeaway -> TakeawayCard(takeaway, check.problem, actions)
+                Text(heading, style = if (done != null) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+                when {
+                    check is CheckState.Done -> Finished(check.credit, next, actions)
+                    check is CheckState.Saving -> Saving()
+                    check is CheckState.SaveFailed -> {
+                        Announced(stringResource(R.string.reader_save_failed))
+                        Button(onClick = actions.onRetry) { Text(stringResource(R.string.reader_try_again)) }
+                    }
+                    gate == null || !gate.isMet -> gate?.let { NotYet(it, actions.onGoToPage) }
+                    check is CheckState.Choosing -> Choices(check.choiceUnavailable, actions.onChoose)
+                    check is CheckState.Question -> QuestionCard(title, check.question, check.afterMiss, actions)
+                    check is CheckState.Takeaway -> TakeawayCard(takeaway, check.problem, actions)
+                }
             }
         }
     }
@@ -141,7 +167,7 @@ private fun TakeawayCard(text: String, problem: TakeawayCheck?, actions: Complet
         minLines = 2,
         modifier = Modifier.fillMaxWidth(),
     )
-    Button(onClick = actions.onTakeawaySubmit) { Text(stringResource(R.string.reader_takeaway_done)) }
+    BigButton(stringResource(R.string.reader_takeaway_done), actions.onTakeawaySubmit)
     TextButton(onClick = actions.onBackToChoices) { Text(stringResource(R.string.reader_other_check)) }
 }
 
@@ -161,8 +187,25 @@ private fun Finished(credit: Credit, next: NextChapter?, actions: CompletionActi
             CreditOutcome.ALREADY_COUNTED -> stringResource(R.string.reader_credit_already)
         },
     )
-    if (next != null) OptionButton(stringResource(R.string.reader_next_chapter, next.label)) { actions.onNext(next.ref) }
-    Button(onClick = actions.onDone, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.reader_done)) }
+    BigButton(stringResource(R.string.reader_done), actions.onDone, colors = butterButton())
+    if (next != null) {
+        TextButton(
+            onClick = { actions.onNext(next.ref) },
+            colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) { Text(stringResource(R.string.reader_next_chapter, next.label), style = MaterialTheme.typography.titleMedium) }
+    }
+}
+
+@Composable
+private fun Celebration(modifier: Modifier) {
+    val haptics = LocalHapticFeedback.current
+    var felt by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!felt) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+        felt = true
+    }
+    Confetti(modifier)
 }
 
 @Composable
@@ -179,12 +222,12 @@ private fun durationText(seconds: Long): String {
 }
 
 @Composable
-private fun Body(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium)
+private fun Body(text: String) = Text(text, style = MaterialTheme.typography.bodyLarge)
 
 @Composable
 private fun Announced(text: String) = Text(
     text,
-    style = MaterialTheme.typography.bodyMedium,
+    style = MaterialTheme.typography.bodyLarge,
     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
 )
 
@@ -193,7 +236,8 @@ private fun OptionButton(text: String, serif: Boolean = false, onClick: () -> Un
     OutlinedButton(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
         Text(text, fontFamily = if (serif) FontFamily.Serif else null, modifier = Modifier.weight(1f))
     }
