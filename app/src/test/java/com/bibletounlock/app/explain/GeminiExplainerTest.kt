@@ -6,7 +6,7 @@ import java.net.Socket
 import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -23,17 +23,18 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 class FakeKeys(var key: String? = "key-test-0000000000000000") : ApiKeyStore {
-    override val hasKey get() = flowOf(key != null)
+    override val status = MutableStateFlow(if (key == null) KeyStatus.NONE else KeyStatus.READY)
     override suspend fun read() = key
-    override suspend fun save(key: String) { this.key = key }
-    override suspend fun clear() { key = null }
+    override suspend fun save(key: String) { this.key = key; status.value = KeyStatus.READY }
+    override suspend fun markRejected() { status.value = KeyStatus.REJECTED }
+    override suspend fun clear() { key = null; status.value = KeyStatus.NONE }
 }
 
 /** Runs the real client against a local server that replies with canned bytes. */
 class GeminiExplainerTest {
     private val server = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
     private val keys = FakeKeys()
-    private val client = GeminiExplainer(keys, "http://${server.inetAddress.hostAddress}:${server.localPort}/stream?alt=sse")
+    private val client = GeminiExplainer(keys, "http://${server.inetAddress.hostAddress}:${server.localPort}/model")
     private val request = ExplainRequest("Rules", "Chapter “text”", listOf(ChatMessage(true, "Why?"), ChatMessage(false, "So."), ChatMessage(true, "And?")))
     private var headers = emptyList<String>()
     private var body = ""
@@ -46,7 +47,7 @@ class GeminiExplainerTest {
             val head = StringBuilder()
             while (!head.endsWith("\r\n\r\n")) head.append(input.read().toChar())
             headers = head.toString().lowercase().trim().split("\r\n")
-            val length = headers.first { it.startsWith("content-length:") }.substringAfter(":").trim().toInt()
+            val length = headers.firstOrNull { it.startsWith("content-length:") }?.substringAfter(":")?.trim()?.toInt() ?: 0
             body = String(input.readNBytes(length))
             respond(socket)
         }
@@ -107,6 +108,27 @@ class GeminiExplainerTest {
             assertEquals("$code $more", expected, e.problem)
             assertEquals("why", e.detail)
         }
+    }
+
+    @Test fun `a key is checked without asking the model anything`() {
+        reply("200 OK", """{"name":"models/m"}""")
+        assertEquals(null, runBlocking { client.check("key-new") })
+        assertEquals("get /model http/1.1", headers.first())
+        assertTrue("x-goog-api-key: key-new" in headers)
+        reply("400 Bad Request", """{"error":{"code":400,"details":[{"reason":"API_KEY_INVALID"}]}}""")
+        assertEquals(ExplainProblem.KEY_REJECTED, runBlocking { client.check("key-new") })
+        assertEquals("only the key in use counts", KeyStatus.READY, keys.status.value)
+        server.close()
+        assertEquals(ExplainProblem.OFFLINE, runBlocking { client.check("key-new") })
+    }
+
+    @Test fun `a key that stops working is remembered as such`() {
+        reply("503 Unavailable", "{}")
+        problem()
+        assertEquals(KeyStatus.READY, keys.status.value)
+        reply("401 Unauthorized", "{}")
+        problem()
+        assertEquals(KeyStatus.REJECTED, keys.status.value)
     }
 
     @Test fun `an error page that is not JSON still has a meaning`() {

@@ -21,6 +21,10 @@ Install on a phone with USB debugging on:
 Colours, type and shapes are in `ui/theme/Theme.kt`, all built from five palette colours; shared parts and motion are in
 `ui/theme/Components.kt`. The Outfit font is used under the SIL Open Font License (`docs/licenses/Outfit-OFL.txt`).
 
+## Spotlight tour
+The first visit to Today and to a chapter each start a short tour that lights up one thing at a time (`ui/tour`). Settings > About
+shows it again. To add a stop, add it to `TourStop` and put `Modifier.tourTarget(...)` on the thing it points at.
+
 ## Bible text
 Berean Standard Bible (public domain), from bible.helloao.org. Rebuild and check the bundled database with:
 
@@ -28,16 +32,17 @@ Berean Standard Bible (public domain), from bible.helloao.org. Rebuild and check
     python3 tools/test_build_bible_db.py
 
 ## Ezra, the chatbot
-Long-press text in a chapter for Copy, Ask Ezra, Read aloud, and Highlight or note. Ezra explains the marked part in context and
-answers only questions about the Bible. It uses the Gemini API (`gemini-3.5-flash-lite`) and needs a key from
-[Google AI Studio](https://aistudio.google.com/api-keys): paste it into the app, under Settings > Ask Ezra, or in the sheet that
-opens. Never put a key in this project.
+Long-press text in a chapter for Copy, Ask Ezra, Read aloud, and Highlight or note, or tap E in the header to ask about the whole
+chapter. Ezra explains in context and answers only questions about the Bible. It uses the Gemini API (`gemini-3.5-flash-lite`) and needs a key from
+[Google AI Studio](https://aistudio.google.com/api-keys): Settings > Ask Ezra in the app
+has a guide and the field for it. The key is saved only after Google has accepted it, and everything that opens Ezra stays off
+until then, or again if Google later rejects the key. Never put a key in this project.
 
 Name and instructions are in `explain/ExplainPrompt.kt`; model and request are in `explain/GeminiExplainer.kt`.
 
 **Before giving the app to other people**, check Google's [terms](https://aistudio.google.com/docs/terms) (read December 2026):
 * Do not ship your key inside the app, where anyone can extract it. Put a small server that holds the key in between, and point
-  `GeminiExplainer.ENDPOINT` at it.
+  `GeminiExplainer.MODEL_URL` at it.
 * Apps that use the API must not be directed at, or likely to be used by, people under 18.
 * Users in the EEA, Switzerland and the UK may only be served with a paid key. With a free key, Google may use questions to
   improve its products, and people may review them.
@@ -57,8 +62,9 @@ Name and instructions are in `explain/ExplainPrompt.kt`; model and request are i
     call, unplugged headphones and leaving the app, and keeps going when the phone is rotated.
 12. Text selection: long-press, drag both handles across lines, and use every menu item; the menu follows scrolling; a tap clears
     the selection without opening a verse; pasting still works in the takeaway field.
-13. Ezra: add a key, ask about a word, a line and a sentence; ask something off-topic; try it in airplane mode.
-14. Overnight battery use, and survival on Samsung, Xiaomi, OnePlus and Vivo.
+13. Ezra: E and "Ask Ezra" are off without a key; add a wrong key, then a right one; ask about a word, a line and a sentence; ask something off-topic; try it in airplane mode.
+14. Spotlight tour: after onboarding and in the first chapter; Next, Skip, Back, and TalkBack.
+15. Overnight battery use, and survival on Samsung, Xiaomi, OnePlus and Vivo.
 
 ## Known gaps
 Split screen tracks only the most recently used app; picture-in-picture is not detected; audio from a covered app may continue.

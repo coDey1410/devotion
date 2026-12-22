@@ -40,13 +40,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,6 +62,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavBackStackEntry
@@ -71,6 +75,7 @@ import androidx.navigation.compose.rememberNavController
 import com.bibletounlock.app.R
 import com.bibletounlock.app.appContainer
 import com.bibletounlock.app.domain.ChapterRef
+import com.bibletounlock.app.domain.Settings
 import com.bibletounlock.app.ui.apps.AppsScreen
 import com.bibletounlock.app.ui.checklist.ChecklistScreen
 import com.bibletounlock.app.ui.home.HomeScreen
@@ -80,6 +85,13 @@ import com.bibletounlock.app.ui.onboarding.OnboardingScreen
 import com.bibletounlock.app.ui.reader.ReaderScreen
 import com.bibletounlock.app.ui.settings.SettingsScreen
 import com.bibletounlock.app.ui.theme.bouncy
+import com.bibletounlock.app.ui.tour.CoachMarks
+import com.bibletounlock.app.ui.tour.LocalTourTargets
+import com.bibletounlock.app.ui.tour.Tour
+import com.bibletounlock.app.ui.tour.TourStop
+import com.bibletounlock.app.ui.tour.TourTargets
+import com.bibletounlock.app.ui.tour.tourTarget
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -100,22 +112,23 @@ private class Tab(
     @param:StringRes val label: Int,
     val icon: ImageVector? = null,
     @param:DrawableRes val drawable: Int = 0,
+    val stop: TourStop? = null,
 )
 
 private val tabs = listOf(
     Tab(Routes.HOME, R.string.nav_today, Icons.Default.Home),
-    Tab(Routes.LIBRARY, R.string.nav_bible, drawable = R.drawable.ic_notification),
-    Tab(Routes.NOTES, R.string.nav_notes, Icons.Default.Edit),
-    Tab(Routes.SETTINGS, R.string.nav_settings, Icons.Default.Settings),
+    Tab(Routes.LIBRARY, R.string.nav_bible, drawable = R.drawable.ic_notification, stop = TourStop.BIBLE),
+    Tab(Routes.NOTES, R.string.nav_notes, Icons.Default.Edit, stop = TourStop.NOTES),
+    Tab(Routes.SETTINGS, R.string.nav_settings, Icons.Default.Settings, stop = TourStop.SETTINGS),
 )
 
 @Composable
-fun AppNav(onboardingDone: Boolean, openReader: Boolean, onReaderOpened: () -> Unit) {
+fun AppNav(settings: Settings, openReader: Boolean, onReaderOpened: () -> Unit) {
     val nav = rememberNavController()
     val scope = rememberCoroutineScope()
     val container = LocalContext.current.appContainer
     // Fixed for this session: finishing onboarding navigates explicitly instead of swapping the graph.
-    val start = rememberSaveable { if (onboardingDone) Routes.HOME else Routes.ONBOARDING }
+    val start = rememberSaveable { if (settings.onboardingDone) Routes.HOME else Routes.ONBOARDING }
     val route = nav.currentBackStackEntryAsState().value?.destination?.route
 
     suspend fun openNextChapter() {
@@ -125,7 +138,7 @@ fun AppNav(onboardingDone: Boolean, openReader: Boolean, onReaderOpened: () -> U
 
     LaunchedEffect(openReader) {
         if (openReader) {
-            if (onboardingDone) openNextChapter()
+            if (settings.onboardingDone) openNextChapter()
             onReaderOpened()
         }
     }
@@ -137,60 +150,98 @@ fun AppNav(onboardingDone: Boolean, openReader: Boolean, onReaderOpened: () -> U
         .consumeWindowInsets(WindowInsets.navigationBars)
     val openChapter: (ChapterRef) -> Unit = { nav.navigate(Routes.reader(it)) { launchSingleTop = true } }
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Box {
-            NavHost(
-                nav,
-                startDestination = start,
-                enterTransition = { if (betweenTabs()) fadeIn(tween(180)) + scaleIn(tween(220), 0.98f) else slideIn(1) },
-                exitTransition = { if (betweenTabs()) fadeOut(tween(90)) else slideOut(-1) },
-                popEnterTransition = { if (betweenTabs()) fadeIn(tween(180)) else slideIn(-1) },
-                popExitTransition = { if (betweenTabs()) fadeOut(tween(90)) else slideOut(1) },
-            ) {
-                composable(Routes.ONBOARDING) {
-                    OnboardingScreen(onDone = { startReading ->
-                        nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
-                        if (startReading) scope.launch { openNextChapter() }
-                    })
+    val targets = remember { TourTargets() }
+    val tour = when (route) {
+        Routes.HOME -> Tour.HOME.takeUnless { settings.homeTourDone }
+        Routes.READER -> Tour.READER.takeUnless { settings.readerTourDone }
+        else -> null
+    }
+    var showing by remember { mutableStateOf<Tour?>(null) }
+    LaunchedEffect(tour) {
+        showing = null
+        if (tour != null) {
+            // Not before the screen has arrived and has something to point at.
+            delay(TOUR_DELAY)
+            snapshotFlow { tour.isReady(targets) }.first { it }
+            showing = tour
+        }
+    }
+    val touring = tour != null && tour == showing
+
+    CompositionLocalProvider(LocalTourTargets provides targets) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            // TalkBack must not wander off to what is dimmed.
+            Box(if (touring) Modifier.clearAndSetSemantics {} else Modifier) {
+                NavHost(
+                    nav,
+                    startDestination = start,
+                    enterTransition = { if (betweenTabs()) fadeIn(tween(180)) + scaleIn(tween(220), 0.98f) else slideIn(1) },
+                    exitTransition = { if (betweenTabs()) fadeOut(tween(90)) else slideOut(-1) },
+                    popEnterTransition = { if (betweenTabs()) fadeIn(tween(180)) else slideIn(-1) },
+                    popExitTransition = { if (betweenTabs()) fadeOut(tween(90)) else slideOut(1) },
+                ) {
+                    composable(Routes.ONBOARDING) {
+                        OnboardingScreen(onDone = { startReading ->
+                            nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
+                            if (startReading) scope.launch { openNextChapter() }
+                        })
+                    }
+                    composable(Routes.HOME) {
+                        Box(tabRoom) { HomeScreen(openChapter, { nav.navigate(Routes.APPS) }, { nav.navigate(Routes.CHECKLIST) }) }
+                    }
+                    composable(Routes.LIBRARY) { Box(tabRoom) { LibraryScreen(openChapter) } }
+                    composable(Routes.NOTES) {
+                        // NotesScreen hands the exact verse to the reader itself; the route only needs the chapter.
+                        Box(tabRoom) { NotesScreen(onOpenVerse = { openChapter(ChapterRef(it.bookId, it.chapter)) }) }
+                    }
+                    composable(Routes.SETTINGS) {
+                        Box(tabRoom) {
+                            SettingsScreen({ nav.navigate(Routes.APPS) }, { nav.navigate(Routes.CHECKLIST) }) {
+                                scope.launch {
+                                    container.settings.update { it.copy(homeTourDone = false, readerTourDone = false) }
+                                    nav.openTab(Routes.HOME)
+                                }
+                            }
+                        }
+                    }
+                    composable(Routes.APPS) { AppsScreen(onBack = { nav.popBackStack() }) }
+                    composable(Routes.CHECKLIST) { ChecklistScreen(onBack = { nav.popBackStack() }) }
+                    composable(Routes.READER) { entry ->
+                        val ref = ChapterRef(
+                            entry.arguments?.getString("book").orEmpty(),
+                            entry.arguments?.getString("chapter")?.toIntOrNull() ?: 1,
+                        )
+                        ReaderScreen(
+                            ref = ref,
+                            onBack = { nav.popBackStack() },
+                            onOpenChapter = { nextRef ->
+                                nav.navigate(Routes.reader(nextRef)) { popUpTo(Routes.READER) { inclusive = true } }
+                            },
+                        )
+                    }
                 }
-                composable(Routes.HOME) {
-                    Box(tabRoom) { HomeScreen(openChapter, { nav.navigate(Routes.APPS) }, { nav.navigate(Routes.CHECKLIST) }) }
-                }
-                composable(Routes.LIBRARY) { Box(tabRoom) { LibraryScreen(openChapter) } }
-                composable(Routes.NOTES) {
-                    // NotesScreen hands the exact verse to the reader itself; the route only needs the chapter.
-                    Box(tabRoom) { NotesScreen(onOpenVerse = { openChapter(ChapterRef(it.bookId, it.chapter)) }) }
-                }
-                composable(Routes.SETTINGS) {
-                    Box(tabRoom) { SettingsScreen({ nav.navigate(Routes.APPS) }, { nav.navigate(Routes.CHECKLIST) }) }
-                }
-                composable(Routes.APPS) { AppsScreen(onBack = { nav.popBackStack() }) }
-                composable(Routes.CHECKLIST) { ChecklistScreen(onBack = { nav.popBackStack() }) }
-                composable(Routes.READER) { entry ->
-                    val ref = ChapterRef(
-                        entry.arguments?.getString("book").orEmpty(),
-                        entry.arguments?.getString("chapter")?.toIntOrNull() ?: 1,
-                    )
-                    ReaderScreen(
-                        ref = ref,
-                        onBack = { nav.popBackStack() },
-                        onOpenChapter = { nextRef ->
-                            nav.navigate(Routes.reader(nextRef)) { popUpTo(Routes.READER) { inclusive = true } }
-                        },
-                    )
+                AnimatedVisibility(
+                    visible = isTab(route),
+                    enter = slideInVertically(tween(MOVE)) { it } + fadeIn(),
+                    exit = slideOutVertically(tween(MOVE)) { it } + fadeOut(),
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                ) { TabBar(route, { nav.openTab(it) }, { barHeight = it }) }
+            }
+            if (touring && tour != null) {
+                CoachMarks(tour, targets) {
+                    scope.launch {
+                        container.settings.update {
+                            if (tour == Tour.HOME) it.copy(homeTourDone = true) else it.copy(readerTourDone = true)
+                        }
+                    }
                 }
             }
-            AnimatedVisibility(
-                visible = isTab(route),
-                enter = slideInVertically(tween(MOVE)) { it } + fadeIn(),
-                exit = slideOutVertically(tween(MOVE)) { it } + fadeOut(),
-                modifier = Modifier.align(Alignment.BottomCenter),
-            ) { TabBar(route, { nav.openTab(it) }, { barHeight = it }) }
         }
     }
 }
 
 private const val MOVE = 320
+private const val TOUR_DELAY = 600L
 
 private fun isTab(route: String?) = tabs.any { it.route == route }
 
@@ -219,7 +270,10 @@ private fun TabBar(current: String?, onOpen: (String) -> Unit, onHeight: (Int) -
         ) {
             Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Row(Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(6.dp).selectableGroup()) {
-                    tabs.forEach { tab -> TabItem(tab, tab.route == current, Modifier.weight(1f)) { onOpen(tab.route) } }
+                    tabs.forEach { tab ->
+                        val place = Modifier.weight(1f)
+                        TabItem(tab, tab.route == current, tab.stop?.let { place.tourTarget(it) } ?: place) { onOpen(tab.route) }
+                    }
                 }
             }
         }

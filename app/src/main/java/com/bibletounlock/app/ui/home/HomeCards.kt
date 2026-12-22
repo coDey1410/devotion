@@ -53,6 +53,8 @@ import com.bibletounlock.app.ui.theme.BigButton
 import com.bibletounlock.app.ui.theme.ColorBlock
 import com.bibletounlock.app.ui.theme.FatBar
 import com.bibletounlock.app.ui.theme.RollingNumber
+import com.bibletounlock.app.ui.tour.TourStop
+import com.bibletounlock.app.ui.tour.tourTarget
 
 @Composable
 fun NoticeCard(notice: HomeNotice, onTurnOn: () -> Unit, onRetry: () -> Unit, onOpenChecklist: () -> Unit) {
@@ -101,7 +103,7 @@ fun BankCard(state: HomeUiState) {
     val spoken = if (under) stringResource(R.string.shell_home_banked_under) else stringResource(R.string.shell_home_banked, minutes)
     val room = stringResource(R.string.shell_home_cap, state.bankCapMinutes)
     ColorBlock(
-        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$spoken. $room" },
+        Modifier.fillMaxWidth().tourTarget(TourStop.BANK).clearAndSetSemantics { contentDescription = "$spoken. $room" },
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         padding = PaddingValues(24.dp),
@@ -152,7 +154,7 @@ fun PlanCard(state: HomeUiState, onOpenChapter: (ChapterRef) -> Unit, onChoosePl
             modifier = Modifier.semantics { heading() },
         )
         Spacer(Modifier.height(16.dp))
-        BigButton(pluralStringResource(R.plurals.shell_home_read_for, state.rewardMinutes, state.rewardMinutes), { onOpenChapter(next) })
+        BigButton(pluralStringResource(R.plurals.shell_home_read_for, state.rewardMinutes, state.rewardMinutes), { onOpenChapter(next) }, Modifier.tourTarget(TourStop.READ))
         Spacer(Modifier.height(20.dp))
         FatBar(status.completedChapters / status.plan.chapters.size.toFloat())
         Spacer(Modifier.height(8.dp))
@@ -214,7 +216,7 @@ fun LockedAppsSection(state: HomeUiState, onOpenApps: () -> Unit) {
     ColorBlock(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionTitle(stringResource(R.string.shell_home_apps), Modifier.weight(1f))
-            TextButton(onClick = onOpenApps) {
+            TextButton(onClick = onOpenApps, modifier = Modifier.tourTarget(TourStop.APPS)) {
                 Text(
                     stringResource(
                         if (state.lockedApps.isEmpty()) R.string.shell_home_apps_choose else R.string.shell_home_apps_manage,

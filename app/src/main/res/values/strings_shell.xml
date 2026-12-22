@@ -240,7 +240,7 @@
     <string name="shell_about_intros_title">Book introductions</string>
     <string name="shell_about_intros">The short book introductions are original notes written for this app. They are not scripture.</string>
     <string name="shell_about_privacy_title">Privacy</string>
-    <string name="shell_about_privacy">No account and no ads. Your reading record, notes and app usage stay on this phone. The app uses the internet only when you ask %1$s something: the open chapter, the text you marked and your questions then go to Google, which runs the AI that answers. With a free API key, Google may use them to improve its products. If you use Android backup, Android may include your reading, notes and settings in your own backup.</string>
+    <string name="shell_about_privacy">No account and no ads. Your reading record, notes and app usage stay on this phone. The app uses the internet only for %1$s: to check your key when you add it, and when you ask something. The open chapter, the text you marked and your questions then go to Google, which runs the AI that answers. With a free API key, Google may use them to improve its products. If you use Android backup, Android may include your reading, notes and settings in your own backup.</string>
     <string name="shell_about_version">Version %1$s</string>
 
     <!-- Checklist -->

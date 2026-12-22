@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
                 }
                 AppTheme(s.themeMode, s.dynamicColor) {
                     AppNav(
-                        onboardingDone = s.onboardingDone,
+                        settings = s,
                         openReader = openReaderNow,
                         onReaderOpened = { openReader.value = false },
                     )

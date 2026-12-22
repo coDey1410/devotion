@@ -93,6 +93,9 @@ data class Settings(
     val textScale: Float = 1f,
     /** Read-aloud speed, 0.75..2. */
     val speechRate: Float = 1f,
+    /** The spotlight tours of the main screen and of the reader have been seen or skipped. */
+    val homeTourDone: Boolean = false,
+    val readerTourDone: Boolean = false,
 )
 
 /** An ordered list of whole chapters. */

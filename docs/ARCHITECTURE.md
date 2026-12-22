@@ -16,7 +16,7 @@ com.bibletounlock.app
 ├── explain/       chatbot: instructions, Gemini API client, encrypted key storage
 ├── speech/        read aloud: chapter script, play/skip/speed logic, Android text-to-speech
 ├── ui/
-│   ├── theme/  nav/
+│   ├── theme/  nav/  tour/ (spotlight tour)
 │   ├── reader/  library/  notes/
 │   └── onboarding/  home/  apps/  settings/  checklist/
 └── widget/        Glance home-screen widget

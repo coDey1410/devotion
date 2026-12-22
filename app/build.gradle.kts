@@ -35,8 +35,9 @@ android {
             // ScreensTest runs the real app with its whole Bible.
             all {
                 it.maxHeapSize = "2g"
-                // On JDK 17 for Apple silicon, the JIT compiler can turn the loop in this AndroidX function into an endless one.
-                it.jvmArgs("-XX:CompileCommand=exclude,androidx.collection.MutableScatterMap::findInsertIndex")
+                it.maxParallelForks = 2
+                // Interpreted: with compiled code, JDK 17.0.21 froze for good in the middle of ScreensTest on macOS 27.
+                it.jvmArgs("-Xint")
             }
         }
     }

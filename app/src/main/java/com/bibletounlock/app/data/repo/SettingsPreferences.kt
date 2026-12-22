@@ -25,6 +25,8 @@ internal object SettingsKeys {
     val dynamicColor = booleanPreferencesKey("wallpaper_colors")
     val textScale = floatPreferencesKey("text_scale")
     val speechRate = floatPreferencesKey("speech_rate")
+    val homeTourDone = booleanPreferencesKey("home_tour_done")
+    val readerTourDone = booleanPreferencesKey("reader_tour_done")
 }
 
 internal fun Settings.inRange(): Settings = copy(
@@ -55,6 +57,8 @@ internal fun Preferences.toSettings(): Settings {
         dynamicColor = this[SettingsKeys.dynamicColor] ?: default.dynamicColor,
         textScale = this[SettingsKeys.textScale] ?: default.textScale,
         speechRate = this[SettingsKeys.speechRate] ?: default.speechRate,
+        homeTourDone = this[SettingsKeys.homeTourDone] ?: default.homeTourDone,
+        readerTourDone = this[SettingsKeys.readerTourDone] ?: default.readerTourDone,
     ).inRange()
 }
 
@@ -74,4 +78,6 @@ internal fun MutablePreferences.write(settings: Settings) {
     this[SettingsKeys.dynamicColor] = s.dynamicColor
     this[SettingsKeys.textScale] = s.textScale
     this[SettingsKeys.speechRate] = s.speechRate
+    this[SettingsKeys.homeTourDone] = s.homeTourDone
+    this[SettingsKeys.readerTourDone] = s.readerTourDone
 }

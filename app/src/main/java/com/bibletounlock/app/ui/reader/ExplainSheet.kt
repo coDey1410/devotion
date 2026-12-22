@@ -42,12 +42,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -58,9 +58,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bibletounlock.app.R
 import com.bibletounlock.app.explain.ChatMessage
@@ -75,8 +74,6 @@ fun ExplainSheet(
     state: ExplainState,
     onAsk: (String) -> Unit,
     onRetry: () -> Unit,
-    /** Returns false if the text cannot be a key. */
-    onSaveKey: (String) -> Boolean,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -86,22 +83,14 @@ fun ExplainSheet(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.padding(bottom = 16.dp),
             ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(44.dp).background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape).clearAndSetSemantics {},
-                ) {
-                    Text(
-                        ExplainPrompt.NAME.take(1),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                    )
-                }
+                EzraBadge(44.dp)
                 Text(ExplainPrompt.NAME, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
             }
-            Conversation(state, onRetry, onSaveKey, Modifier.weight(1f, fill = false))
-            if (state.problem != ExplainProblem.NO_KEY) {
-                if (state.writing == null && state.problem == null) Suggestions(onAsk)
-                QuestionField(enabled = state.writing == null, onAsk)
+            Conversation(state, onRetry, Modifier.weight(1f, fill = false))
+            if (!state.problem.needsKey) {
+                val fresh = state.topic.isWholeChapter && state.messages.isEmpty()
+                if (state.writing == null && state.problem == null) Suggestions(fresh, onAsk)
+                QuestionField(state.topic.isWholeChapter, enabled = state.writing == null, onAsk)
                 Text(
                     stringResource(R.string.explain_caution, ExplainPrompt.NAME),
                     style = MaterialTheme.typography.bodySmall,
@@ -113,8 +102,28 @@ fun ExplainSheet(
     }
 }
 
+/** The chatbot's face: its initial. Say its name next to it or as a description. */
 @Composable
-private fun Conversation(state: ExplainState, onRetry: () -> Unit, onSaveKey: (String) -> Boolean, modifier: Modifier) {
+fun EzraBadge(size: Dp, enabled: Boolean = true) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(size)
+            .background(if (enabled) colors.tertiaryContainer else colors.surfaceVariant, CircleShape)
+            .clearAndSetSemantics {},
+    ) {
+        val letter = with(LocalDensity.current) { (size * 0.5f).toSp() }
+        Text(
+            ExplainPrompt.NAME.take(1),
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = letter, lineHeight = letter),
+            color = if (enabled) colors.onTertiaryContainer else colors.onSurfaceVariant.copy(alpha = 0.6f),
+        )
+    }
+}
+
+@Composable
+private fun Conversation(state: ExplainState, onRetry: () -> Unit, modifier: Modifier) {
     val scroll = rememberScrollState()
     // A new question goes to the top of what is visible; the answer then grows below it at the reader's own pace.
     LaunchedEffect(state.messages.size, state.problem) {
@@ -126,8 +135,7 @@ private fun Conversation(state: ExplainState, onRetry: () -> Unit, onSaveKey: (S
         when {
             state.writing?.isEmpty() == true -> Thinking()
             state.writing != null -> Answer(state.writing)
-            state.problem == ExplainProblem.NO_KEY -> KeyForm(onSaveKey)
-            state.problem != null -> Problem(state.problem, state.detail, onRetry, onSaveKey)
+            state.problem != null -> Problem(state.problem, state.detail, onRetry)
         }
     }
 }
@@ -137,12 +145,16 @@ private fun Quote(topic: ExplainTopic) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = MaterialTheme.shapes.medium) {
         Column(Modifier.fillMaxWidth().padding(18.dp)) {
             Text(topic.reference, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            Text(
-                topic.text,
-                style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Serif),
-                maxLines = 6,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (topic.isWholeChapter) {
+                Text(stringResource(R.string.explain_chapter_intro))
+            } else {
+                Text(
+                    topic.text,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Serif),
+                    maxLines = 6,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -179,22 +191,23 @@ private fun Thinking() {
 }
 
 @Composable
-private fun Problem(problem: ExplainProblem, detail: String?, onRetry: () -> Unit, onSaveKey: (String) -> Boolean) {
+private fun Problem(problem: ExplainProblem, detail: String?, onRetry: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(problem.messageRes, ExplainPrompt.NAME), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        if ((problem == ExplainProblem.FAILED || problem == ExplainProblem.KEY_REJECTED) && detail != null) {
+        if (problem == ExplainProblem.FAILED && detail != null) {
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (problem == ExplainProblem.KEY_REJECTED) KeyFields(onSaveKey)
-        Button(onClick = onRetry) { Text(stringResource(R.string.reader_try_again)) }
+        if (!problem.needsKey) Button(onClick = onRetry) { Text(stringResource(R.string.reader_try_again)) }
     }
 }
+
+/** Trying again cannot help; only a new key, which is added in Settings. */
+private val ExplainProblem?.needsKey get() = this == ExplainProblem.NO_KEY || this == ExplainProblem.KEY_REJECTED
 
 @get:StringRes
 private val ExplainProblem.messageRes: Int
     get() = when (this) {
-        ExplainProblem.NO_KEY -> R.string.explain_key_intro
-        ExplainProblem.KEY_REJECTED -> R.string.explain_problem_key
+        ExplainProblem.NO_KEY, ExplainProblem.KEY_REJECTED -> R.string.explain_problem_key
         ExplainProblem.NO_CREDIT -> R.string.explain_problem_credit
         ExplainProblem.BUSY -> R.string.explain_problem_busy
         ExplainProblem.OFFLINE -> R.string.explain_problem_offline
@@ -204,9 +217,14 @@ private val ExplainProblem.messageRes: Int
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Suggestions(onAsk: (String) -> Unit) {
+private fun Suggestions(aboutChapter: Boolean, onAsk: (String) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(R.string.explain_suggest_simpler, R.string.explain_suggest_history, R.string.explain_suggest_chapter).forEach {
+        val questions = if (aboutChapter) {
+            listOf(R.string.explain_suggest_about, R.string.explain_suggest_people, R.string.explain_suggest_history)
+        } else {
+            listOf(R.string.explain_suggest_simpler, R.string.explain_suggest_history, R.string.explain_suggest_chapter)
+        }
+        questions.forEach {
             val question = stringResource(it)
             SuggestionChip(onClick = { onAsk(question) }, label = { Text(question) })
         }
@@ -214,7 +232,7 @@ private fun Suggestions(onAsk: (String) -> Unit) {
 }
 
 @Composable
-private fun QuestionField(enabled: Boolean, onAsk: (String) -> Unit) {
+private fun QuestionField(aboutChapter: Boolean, enabled: Boolean, onAsk: (String) -> Unit) {
     var question by rememberSaveable { mutableStateOf("") }
     val send = {
         if (enabled && question.isNotBlank()) {
@@ -225,7 +243,7 @@ private fun QuestionField(enabled: Boolean, onAsk: (String) -> Unit) {
     OutlinedTextField(
         value = question,
         onValueChange = { question = it.take(ExplainViewModel.MAX_QUESTION) },
-        placeholder = { Text(stringResource(R.string.explain_question_hint)) },
+        placeholder = { Text(stringResource(if (aboutChapter) R.string.explain_question_hint_chapter else R.string.explain_question_hint)) },
         trailingIcon = {
             IconButton(onClick = send, enabled = enabled && question.isNotBlank()) {
                 Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.explain_send))
@@ -237,39 +255,4 @@ private fun QuestionField(enabled: Boolean, onAsk: (String) -> Unit) {
         shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-/** Explains what leaves the phone before anything does. */
-@Composable
-fun KeyForm(onSaveKey: (String) -> Boolean) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.explain_key_intro, ExplainPrompt.NAME))
-        Text(
-            stringResource(R.string.explain_key_privacy),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        KeyFields(onSaveKey)
-    }
-}
-
-@Composable
-private fun KeyFields(onSaveKey: (String) -> Boolean) {
-    // Not saveable: a key must not end up in the saved state of the screen.
-    var key by remember { mutableStateOf("") }
-    var invalid by remember { mutableStateOf(false) }
-    val save = { invalid = !onSaveKey(key) }
-    OutlinedTextField(
-        value = key,
-        onValueChange = { key = it; invalid = false },
-        label = { Text(stringResource(R.string.explain_key_label)) },
-        isError = invalid,
-        supportingText = if (invalid) { { Text(stringResource(R.string.explain_key_invalid)) } } else null,
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { save() }),
-        modifier = Modifier.fillMaxWidth(),
-    )
-    Button(onClick = save, enabled = key.isNotBlank()) { Text(stringResource(R.string.explain_key_save)) }
 }

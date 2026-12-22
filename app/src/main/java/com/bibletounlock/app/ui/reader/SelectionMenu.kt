@@ -42,7 +42,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 class SelectionActions(
-    val onAsk: (SelectedPassage) -> Unit,
+    /** Null while the chatbot has no working key. */
+    val onAsk: ((SelectedPassage) -> Unit)?,
     val onListen: (SelectedPassage) -> Unit,
     /** Opens the highlight and note sheet for a verse. */
     val onNote: (Int) -> Unit,
@@ -187,7 +188,10 @@ private class SelectionMenu(
         override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
             val names = listOf(labels.copy, labels.ask, labels.listen, labels.note) + fromOtherApps.map { it.label }
             names.forEachIndexed { index, name ->
-                menu.add(Menu.NONE, index, index, name).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+                val item = menu.add(Menu.NONE, index, index, name)
+                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+                // Android leaves items that are switched off out of this kind of menu.
+                item.isEnabled = index != ASK || actions.onAsk != null
             }
             return true
         }
@@ -197,7 +201,7 @@ private class SelectionMenu(
         override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
             when (item.itemId) {
                 COPY -> takeSelection(null)
-                ASK -> takeSelection { text -> passage(text)?.let(actions.onAsk) }
+                ASK -> takeSelection { text -> actions.onAsk?.let { passage(text)?.let(it) } }
                 LISTEN -> takeSelection { text -> passage(text)?.let(actions.onListen) }
                 NOTE -> takeSelection { text -> passage(text)?.let(::firstVerse)?.let(actions.onNote) }
                 else -> fromOtherApps.getOrNull(item.itemId - FIRST_OTHER)?.onClick?.invoke(session)

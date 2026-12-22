@@ -19,11 +19,24 @@ fun interface Explainer {
     fun answer(request: ExplainRequest): Flow<String>
 }
 
-/** The reader's own key for the service. Kept on this phone. */
+fun interface KeyChecker {
+    /** Null when the service accepts the key, otherwise why not. */
+    suspend fun check(key: String): ExplainProblem?
+}
+
+enum class KeyStatus {
+    NONE,
+    READY,
+    /** Turned down after it had worked, for example because it was deleted at Google. */
+    REJECTED,
+}
+
+/** The reader's own key for the service. Kept on this phone. Save only what a [KeyChecker] has accepted. */
 interface ApiKeyStore {
-    val hasKey: Flow<Boolean>
+    val status: Flow<KeyStatus>
     suspend fun read(): String?
     suspend fun save(key: String)
+    suspend fun markRejected()
     suspend fun clear()
 
     companion object {

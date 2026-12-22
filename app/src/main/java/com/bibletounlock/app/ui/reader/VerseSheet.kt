@@ -68,7 +68,8 @@ fun VerseSheet(
     onColor: (HighlightColor?) -> Unit,
     onNote: (String) -> Unit,
     onSave: () -> Unit,
-    onAsk: () -> Unit,
+    /** Null while the chatbot has no working key. */
+    onAsk: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -82,7 +83,7 @@ fun VerseSheet(
             if (intro != null) IntroSection(intro, introOpenByDefault)
             SheetHeading(state.reference)
             Text(state.text, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Serif))
-            FilledTonalButton(onClick = onAsk) { Text(stringResource(R.string.explain_ask, ExplainPrompt.NAME)) }
+            FilledTonalButton(onClick = { onAsk?.invoke() }, enabled = onAsk != null) { Text(stringResource(R.string.explain_ask, ExplainPrompt.NAME)) }
             if (state.footnotes.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(stringResource(R.string.reader_footnotes), style = MaterialTheme.typography.titleSmall)

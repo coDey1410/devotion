@@ -15,10 +15,11 @@ class SettingsPreferencesTest {
             onboardingDone = true, familiarity = Familiarity.WELL, dailyMinutes = 20, planId = "john",
             lockingEnabled = true, rewardMinutes = 20, bankCapMinutes = 90, peekMinutes = 2, peeksPerDay = 0,
             pauseSeconds = 5, themeMode = ThemeMode.AMOLED, dynamicColor = false, textScale = 1.3f, speechRate = 1.5f,
+            homeTourDone = true, readerTourDone = true,
         )
         val preferences = mutablePreferencesOf().apply { write(settings) }
         assertEquals(settings, preferences.toSettings())
-        assertEquals(14, preferences.asMap().size)
+        assertEquals(16, preferences.asMap().size)
     }
 
     @Test fun `unknown enum names fall back`() {

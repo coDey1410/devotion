@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -56,19 +58,18 @@ import com.bibletounlock.app.domain.Settings
 import com.bibletounlock.app.domain.ThemeMode
 import com.bibletounlock.app.explain.ExplainPrompt
 import com.bibletounlock.app.ui.checklist.AndroidPermissionReader
-import com.bibletounlock.app.ui.reader.KeyForm
 import com.bibletounlock.app.ui.theme.ColorBlock
 import kotlin.math.roundToInt
 
 @Composable
-fun SettingsScreen(onOpenApps: () -> Unit, onOpenChecklist: () -> Unit) {
+fun SettingsScreen(onOpenApps: () -> Unit, onOpenChecklist: () -> Unit, onShowTour: () -> Unit) {
     val context = LocalContext.current
     val viewModel: SettingsViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
                 val app = context.applicationContext
                 app.appContainer.run {
-                    SettingsViewModel(settings, reading, rules, lock, AndroidPermissionReader(app, usage), apiKeys)
+                    SettingsViewModel(settings, reading, rules, lock, AndroidPermissionReader(app, usage))
                 }
             }
         },
@@ -90,15 +91,17 @@ fun SettingsScreen(onOpenApps: () -> Unit, onOpenChecklist: () -> Unit) {
                 .fillMaxSize()
                 // Before the scrolling, so that nothing focused can end up behind the title.
                 .padding(padding)
+                .consumeWindowInsets(padding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         ) {
             LockingSection(state, viewModel::update, onOpenApps, onOpenChecklist)
             ReadingSection(state, viewModel::update)
-            ExplainerSection(viewModel)
+            ExplainerSection()
             MinutesSection(state.settings, viewModel::update)
             AppearanceSection(state.settings, viewModel::update)
-            AboutSection()
+            AboutSection(onShowTour)
         }
     }
 }
@@ -106,7 +109,7 @@ fun SettingsScreen(onOpenApps: () -> Unit, onOpenChecklist: () -> Unit) {
 private typealias Update = ((Settings) -> Settings) -> Unit
 
 @Composable
-private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
     SectionTitle(title, Modifier.padding(start = 4.dp, top = 24.dp, bottom = 10.dp))
     ColorBlock(Modifier.fillMaxWidth(), padding = PaddingValues(vertical = 8.dp), content = content)
 }
@@ -164,38 +167,6 @@ private fun ReadingSection(state: SettingsUiState, update: Update) {
             label = { stringResource(it.labelRes) },
         ) { level -> update { it.copy(familiarity = level) } }
     }
-}
-
-@Composable
-private fun ExplainerSection(viewModel: SettingsViewModel) {
-    val ready by viewModel.explainerReady.collectAsStateWithLifecycle()
-    var open by rememberSaveable { mutableStateOf(false) }
-    Group(stringResource(R.string.explain_settings_title, ExplainPrompt.NAME)) {
-        LinkRow(
-            stringResource(R.string.explain_key_label),
-            ready?.let { stringResource(if (it) R.string.explain_settings_on else R.string.explain_settings_off) },
-        ) { open = true }
-    }
-    if (!open) return
-    AlertDialog(
-        onDismissRequest = { open = false },
-        title = { Text(stringResource(R.string.explain_key_label)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                KeyForm { input -> viewModel.saveApiKey(input).also { saved -> if (saved) open = false } }
-            }
-        },
-        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.shell_cancel)) } },
-        dismissButton = if (ready == true) {
-            {
-                TextButton(onClick = { viewModel.removeApiKey(); open = false }) {
-                    Text(stringResource(R.string.explain_settings_remove))
-                }
-            }
-        } else {
-            null
-        },
-    )
 }
 
 @Composable
@@ -272,12 +243,13 @@ private fun TextSizeSetting(saved: Float, onSave: (Float) -> Unit) {
 }
 
 @Composable
-private fun AboutSection() {
+private fun AboutSection(onShowTour: () -> Unit) {
     val context = LocalContext.current
     val version = remember {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
     }
     Group(stringResource(R.string.shell_settings_about)) {
+        LinkRow(stringResource(R.string.tour_replay), stringResource(R.string.tour_replay_body), onShowTour)
         val spaced = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
         RowText(stringResource(R.string.shell_about_privacy_title), stringResource(R.string.shell_about_privacy, ExplainPrompt.NAME), spaced)
         RowText(stringResource(R.string.shell_about_bible_title), stringResource(R.string.shell_about_bible), spaced)

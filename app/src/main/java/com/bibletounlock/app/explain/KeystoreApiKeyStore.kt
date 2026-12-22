@@ -24,24 +24,38 @@ import kotlinx.coroutines.withContext
  */
 class KeystoreApiKeyStore(context: Context) : ApiKeyStore {
     private val prefs by lazy { context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE) }
-    private val present = MutableStateFlow<Boolean?>(null)
+    private val present = MutableStateFlow<KeyStatus?>(null)
 
-    override val hasKey: Flow<Boolean> = present.filterNotNull()
-        .onStart { if (present.value == null) present.value = decrypt() != null }
+    override val status: Flow<KeyStatus> = present.filterNotNull()
+        .onStart { if (present.value == null) present.value = stored() }
         .flowOn(Dispatchers.IO)
 
-    override suspend fun read(): String? = withContext(Dispatchers.IO) { decrypt().also { present.value = it != null } }
+    override suspend fun read(): String? = withContext(Dispatchers.IO) { decrypt() }
 
     override suspend fun save(key: String) = withContext(Dispatchers.IO) {
         val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, secret()) }
         val sealed = cipher.iv + cipher.doFinal(key.toByteArray())
-        prefs.edit(commit = true) { putString(ENTRY, Base64.encodeToString(sealed, Base64.NO_WRAP)) }
-        present.value = true
+        prefs.edit(commit = true) {
+            putString(ENTRY, Base64.encodeToString(sealed, Base64.NO_WRAP))
+            remove(REJECTED)
+        }
+        present.value = KeyStatus.READY
+    }
+
+    override suspend fun markRejected() = withContext(Dispatchers.IO) {
+        prefs.edit(commit = true) { putBoolean(REJECTED, true) }
+        present.value = stored()
     }
 
     override suspend fun clear() = withContext(Dispatchers.IO) {
-        prefs.edit(commit = true) { remove(ENTRY) }
-        present.value = false
+        prefs.edit(commit = true) { clear() }
+        present.value = KeyStatus.NONE
+    }
+
+    private fun stored(): KeyStatus = when {
+        decrypt() == null -> KeyStatus.NONE
+        prefs.getBoolean(REJECTED, false) -> KeyStatus.REJECTED
+        else -> KeyStatus.READY
     }
 
     /** Null when nothing is stored, or when it can no longer be read, in which case the reader is asked for it again. */
@@ -65,6 +79,7 @@ class KeystoreApiKeyStore(context: Context) : ApiKeyStore {
     private companion object {
         const val FILE = "explainer"
         const val ENTRY = "key"
+        const val REJECTED = "rejected"
         const val ALIAS = "explainer"
         const val PROVIDER = "AndroidKeyStore"
         const val TRANSFORMATION = "AES/GCM/NoPadding"

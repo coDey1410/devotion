@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -29,17 +30,18 @@ import kotlinx.serialization.json.putJsonObject
  * Asks Google's Gemini over plain HTTPS: this app needs one request, which is not worth a library. Answers are streamed,
  * so the reader sees the first words quickly.
  */
-class GeminiExplainer(private val keys: ApiKeyStore, private val endpoint: String = ENDPOINT) : Explainer {
+class GeminiExplainer(private val keys: ApiKeyStore, private val model: String = MODEL_URL) : Explainer, KeyChecker {
 
     override fun answer(request: ExplainRequest): Flow<String> = callbackFlow {
         val key = keys.read() ?: throw ExplainException(ExplainProblem.NO_KEY)
-        val connection = URL(endpoint).openConnection() as HttpURLConnection
+        val connection = URL("$model:streamGenerateContent?alt=sse").openConnection() as HttpURLConnection
         launch {
             val failure = try {
                 connection.send(key, body(request))
                 connection.inputStream.bufferedReader().use { read(it) { text -> trySendBlocking(text) } }
                 null
             } catch (e: ExplainException) {
+                if (e.problem == ExplainProblem.KEY_REJECTED) keys.markRejected()
                 e
             } catch (e: IOException) {
                 ExplainException(ExplainProblem.OFFLINE, cause = e)
@@ -52,17 +54,41 @@ class GeminiExplainer(private val keys: ApiKeyStore, private val endpoint: Strin
         awaitClose { connection.disconnect() }
     }.flowOn(Dispatchers.IO)
 
+    /** Asks only for the model's description, which uses none of the key's allowance. */
+    override suspend fun check(key: String): ExplainProblem? = withContext(Dispatchers.IO) {
+        val connection = URL(model).openConnection() as HttpURLConnection
+        try {
+            connection.prepare(key)
+            connection.requireOk()
+            null
+        } catch (e: ExplainException) {
+            e.problem
+        } catch (_: IOException) {
+            ExplainProblem.OFFLINE
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     private fun HttpURLConnection.send(key: String, body: String) {
+        prepare(key)
         requestMethod = "POST"
+        doOutput = true
+        setRequestProperty("content-type", "application/json")
+        outputStream.use { it.write(body.toByteArray()) }
+        requireOk()
+    }
+
+    private fun HttpURLConnection.prepare(key: String) {
         connectTimeout = CONNECT_TIMEOUT_MS
         // Between pieces, not for the whole answer.
         readTimeout = READ_TIMEOUT_MS
-        doOutput = true
         instanceFollowRedirects = false
-        setRequestProperty("content-type", "application/json")
         // In a header, not in the address, so that the key does not end up in logs of addresses.
         setRequestProperty("x-goog-api-key", key)
-        outputStream.use { it.write(body.toByteArray()) }
+    }
+
+    private fun HttpURLConnection.requireOk() {
         val status = responseCode
         if (status != HttpURLConnection.HTTP_OK) {
             val error = runCatching { errorStream?.bufferedReader()?.use { parse(it.readText())["error"] } }.getOrNull()
@@ -73,7 +99,7 @@ class GeminiExplainer(private val keys: ApiKeyStore, private val endpoint: Strin
     companion object {
         /** Google's low-cost model; simple explanations of a text it is given do not need a larger one. */
         const val MODEL = "gemini-3.5-flash-lite"
-        const val ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/$MODEL:streamGenerateContent?alt=sse"
+        const val MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/$MODEL"
         /** Includes thinking. Far above a normal answer; it only stops a runaway one from costing much. */
         private const val MAX_TOKENS = 4_096
         private const val CONNECT_TIMEOUT_MS = 15_000

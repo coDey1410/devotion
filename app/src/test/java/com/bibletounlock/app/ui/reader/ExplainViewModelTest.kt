@@ -12,6 +12,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -65,15 +67,26 @@ class ExplainViewModelTest {
         assertEquals(2, requests.size)
     }
 
-    @Test fun `a missing key is asked for and then the question goes out`() {
-        keys.key = null
+    @Test fun `it is available only with a key that works`() = runBlocking {
         val vm = ExplainViewModel(explainer, keys)
-        vm.open(topic)
-        assertEquals(ExplainProblem.NO_KEY, vm.state.value!!.problem)
-        assertFalse(vm.saveKey("nonsense"))
-        answer("Yes.")
-        assertTrue(vm.saveKey("key-0123456789abcdef"))
-        assertEquals("Yes.", vm.state.value!!.messages.single().text)
+        val seen = mutableListOf<Boolean>()
+        val watch = launch(Dispatchers.Unconfined) { vm.available.collect { seen += it } }
+        keys.markRejected()
+        keys.save("another")
+        keys.clear()
+        watch.cancel()
+        assertEquals(listOf(true, false, true, false), seen.dropWhile { !it })
+    }
+
+    @Test fun `about a whole chapter nothing is sent until the reader asks`() {
+        val vm = ExplainViewModel(explainer, keys)
+        vm.open(ExplainTopic("Psalm 117", "", "", "<chapter/>"))
+        assertTrue(requests.isEmpty())
+        assertNull(vm.state.value!!.writing)
+        answer("Praise.")
+        vm.ask("What is this chapter about?")
+        assertEquals(listOf(ChatMessage(true, "What is this chapter about?")), requests.single().messages)
+        assertEquals("Praise.", vm.state.value!!.messages.last().text)
     }
 
     @Test fun `half an answer is dropped on failure and retry asks the same question`() {

@@ -259,6 +259,8 @@ class ReaderViewModel(
         return topic(content.verseText(verse), verse..verse)
     }
 
+    fun topicForChapter(): ExplainTopic? = topic("", null)
+
     private fun topic(text: String, verses: IntRange?): ExplainTopic? {
         val ready = _ui.value as? ReaderUi.Ready ?: return null
         onInteraction()

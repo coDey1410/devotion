@@ -9,20 +9,27 @@ import com.bibletounlock.app.explain.ExplainProblem
 import com.bibletounlock.app.explain.ExplainPrompt
 import com.bibletounlock.app.explain.ExplainRequest
 import com.bibletounlock.app.explain.Explainer
+import com.bibletounlock.app.explain.KeyStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** What the reader wants explained. [chapter] and [line] are context for the chatbot. */
-data class ExplainTopic(val reference: String, val text: String, val line: String, val chapter: String)
+data class ExplainTopic(val reference: String, val text: String, val line: String, val chapter: String) {
+    /** Nothing is marked: the reader asks their own question about the chapter. */
+    val isWholeChapter get() = text.isEmpty()
+}
 
 data class ExplainState(
     val topic: ExplainTopic,
-    /** Without the opening question, which the sheet shows as the quoted passage. */
+    /** Without the opening question about marked text, which the sheet shows as the quoted passage. */
     val messages: List<ChatMessage> = emptyList(),
     /** The answer being written, or null when none is. */
     val writing: String? = null,
@@ -31,7 +38,11 @@ data class ExplainState(
 )
 
 /** One conversation about one passage. It is kept until another passage is opened or the chapter is closed. */
-class ExplainViewModel(private val explainer: Explainer, private val keys: ApiKeyStore) : ViewModel() {
+class ExplainViewModel(private val explainer: Explainer, keys: ApiKeyStore) : ViewModel() {
+    /** Whether there is a key that works. Without one, everything that opens the chatbot is switched off. */
+    val available: StateFlow<Boolean> = keys.status.map { it == KeyStatus.READY }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     private val _state = MutableStateFlow<ExplainState?>(null)
     val state: StateFlow<ExplainState?> = _state.asStateFlow()
 
@@ -43,8 +54,10 @@ class ExplainViewModel(private val explainer: Explainer, private val keys: ApiKe
     fun open(topic: ExplainTopic) {
         _open.value = true
         if (_state.value?.topic != topic) {
+            request?.cancel()
             _state.value = ExplainState(topic)
-            answer()
+            // Nothing is asked, or paid for, until the reader has a question.
+            if (!topic.isWholeChapter) answer()
         } else if (_state.value?.problem != null) {
             answer()
         }
@@ -62,22 +75,6 @@ class ExplainViewModel(private val explainer: Explainer, private val keys: ApiKe
     }
 
     fun retry() { if (_state.value?.problem != null) answer() }
-
-    fun saveKey(input: String): Boolean {
-        val key = ApiKeyStore.clean(input) ?: return false
-        viewModelScope.launch {
-            try {
-                keys.save(key)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                _state.update { it?.copy(problem = ExplainProblem.FAILED) }
-                return@launch
-            }
-            retry()
-        }
-        return true
-    }
 
     private fun answer() {
         val current = _state.value ?: return
@@ -107,7 +104,11 @@ class ExplainViewModel(private val explainer: Explainer, private val keys: ApiKe
     private fun ExplainState.toRequest() = ExplainRequest(
         instructions = ExplainPrompt.instructions,
         chapter = topic.chapter,
-        messages = listOf(ChatMessage(true, ExplainPrompt.firstQuestion(topic.reference, topic.text, topic.line))) + messages,
+        messages = if (topic.isWholeChapter) {
+            messages
+        } else {
+            listOf(ChatMessage(true, ExplainPrompt.firstQuestion(topic.reference, topic.text, topic.line))) + messages
+        },
     )
 
     companion object { const val MAX_QUESTION = 500 }

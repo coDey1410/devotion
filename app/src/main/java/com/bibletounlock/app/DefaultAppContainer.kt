@@ -34,5 +34,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
     override val lock by lazy { DefaultLockController(app, settings, rules, usage) }
     override val lockEngine by lazy { LockEngine.create(app, bank, rules, settings, usage, clock) }
     override val apiKeys by lazy { KeystoreApiKeyStore(app) }
-    override val explainer by lazy { GeminiExplainer(apiKeys) }
+    private val gemini by lazy { GeminiExplainer(apiKeys) }
+    override val explainer get() = gemini
+    override val keyChecker get() = gemini
 }

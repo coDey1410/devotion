@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tour_bank_title">Your minute bank</string>
+    <string name="tour_bank_body">Reading adds minutes here. Your locked apps use them up.</string>
+    <string name="tour_read_title">Read this next</string>
+    <string name="tour_read_body">Opens your next chapter. Finish it to bank minutes.</string>
+    <string name="tour_apps_title">Choose your apps</string>
+    <string name="tour_apps_body">Pick the apps that should need banked minutes to open.</string>
+    <string name="tour_bible_title">The whole Bible</string>
+    <string name="tour_bible_body">Open any book or chapter, in any order.</string>
+    <string name="tour_notes_title">Your notes</string>
+    <string name="tour_notes_body">Everything you highlight or write while reading is kept here.</string>
+    <string name="tour_settings_title">Make it yours</string>
+    <string name="tour_settings_body">Turn locking on or off, change your plan, and set up Ezra, your Bible guide.</string>
+    <string name="tour_text_title">Hold any words</string>
+    <string name="tour_text_body">Long-press the text to copy it, hear it, or add a highlight or note.</string>
+    <string name="tour_listen_title">Listen instead</string>
+    <string name="tour_listen_body">Has the chapter read aloud. You can pause, skip and change the speed.</string>
+    <string name="tour_size_title">Text size</string>
+    <string name="tour_size_body">Make the words bigger or smaller.</string>
+    <string name="tour_ezra_title">Ask Ezra</string>
+    <string name="tour_ezra_body">Explains the chapter in simple words. It lights up once you add a Gemini key in Settings, under Ask Ezra.</string>
+    <string name="tour_progress">%1$d of %2$d</string>
+    <string name="tour_skip">Skip</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_done">Got it</string>
+    <string name="tour_replay">Show the tour again</string>
+    <string name="tour_replay_body">Points out the main buttons, one by one</string>
+</resources>

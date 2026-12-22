@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Info
@@ -49,8 +50,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -63,10 +66,14 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.bibletounlock.app.R
 import com.bibletounlock.app.appContainer
 import com.bibletounlock.app.domain.ChapterRef
+import com.bibletounlock.app.explain.ExplainPrompt
 import com.bibletounlock.app.reading.ReadingMemory
+import com.bibletounlock.app.reading.SelectedPassage
 import com.bibletounlock.app.speech.AndroidSpeechEngine
 import com.bibletounlock.app.speech.NarrationStatus
 import com.bibletounlock.app.ui.theme.BigButton
+import com.bibletounlock.app.ui.tour.TourStop
+import com.bibletounlock.app.ui.tour.tourTarget
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -92,6 +99,7 @@ fun ReaderScreen(ref: ChapterRef, onBack: () -> Unit, onOpenChapter: (ChapterRef
         key = "explain/${ref.bookId}/${ref.chapter}",
         factory = viewModelFactory { initializer { ExplainViewModel(container.explainer, container.apiKeys) } },
     )
+    val canAsk by explain.available.collectAsStateWithLifecycle()
     CountReadingTime(viewModel)
     val narration by viewModel.narration.collectAsStateWithLifecycle()
     ListeningEffects(playing = narration.status == NarrationStatus.PLAYING, onLeave = viewModel::pauseListening)
@@ -110,6 +118,8 @@ fun ReaderScreen(ref: ChapterRef, onBack: () -> Unit, onOpenChapter: (ChapterRef
                 onIntro = ready?.intro?.let { { showIntro = true } },
                 onListen = (viewModel::startListening).takeIf { ready != null && narration.status == NarrationStatus.OFF },
                 onTextSize = { showTextSize = true },
+                canAsk = canAsk && ready != null,
+                onAsk = { viewModel.topicForChapter()?.let(explain::open) },
             )
         },
         bottomBar = {
@@ -137,14 +147,14 @@ fun ReaderScreen(ref: ChapterRef, onBack: () -> Unit, onOpenChapter: (ChapterRef
     ) { padding ->
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding().fillMaxSize(),
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding().fillMaxSize().tourTarget(TourStop.TEXT),
         ) {
             val currentPrefs = prefs
             when (val state = ui) {
                 ReaderUi.Unavailable -> Unavailable(viewModel::load)
                 ReaderUi.Loading -> Loading()
                 is ReaderUi.Ready ->
-                    if (currentPrefs == null) Loading() else ChapterPager(state, currentPrefs, viewModel, explain, onBack, onOpenChapter)
+                    if (currentPrefs == null) Loading() else ChapterPager(state, currentPrefs, viewModel, explain, canAsk, onBack, onOpenChapter)
             }
         }
     }
@@ -166,7 +176,8 @@ fun ReaderScreen(ref: ChapterRef, onBack: () -> Unit, onOpenChapter: (ChapterRef
             onAsk = {
                 viewModel.dismissSheet()
                 viewModel.topicForVerse(it.verse)?.let(explain::open)
-            },
+                Unit
+            }.takeIf { canAsk },
             onDismiss = viewModel::dismissSheet,
         )
     }
@@ -174,7 +185,7 @@ fun ReaderScreen(ref: ChapterRef, onBack: () -> Unit, onOpenChapter: (ChapterRef
     val explaining by explain.open.collectAsStateWithLifecycle()
     val conversation by explain.state.collectAsStateWithLifecycle()
     conversation?.takeIf { explaining }?.let {
-        ExplainSheet(it, onAsk = explain::ask, onRetry = explain::retry, onSaveKey = explain::saveKey, onDismiss = explain::close)
+        ExplainSheet(it, onAsk = explain::ask, onRetry = explain::retry, onDismiss = explain::close)
     }
 }
 
@@ -212,15 +223,25 @@ private fun CountReadingTime(viewModel: ReaderViewModel) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ReaderTopBar(
+internal fun ReaderTopBar(
     title: String,
     onBack: () -> Unit,
     onIntro: (() -> Unit)?,
     onListen: (() -> Unit)?,
     onTextSize: () -> Unit,
+    canAsk: Boolean,
+    onAsk: () -> Unit,
 ) {
     TopAppBar(
-        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        // Shrinks before it cuts off, because a long title ends with the chapter number.
+        title = {
+            Text(
+                title,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = MaterialTheme.typography.titleLarge.fontSize),
+            )
+        },
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.reader_back))
@@ -231,14 +252,24 @@ private fun ReaderTopBar(
                 IconButton(onClick = onIntro) { Icon(Icons.Outlined.Info, stringResource(R.string.reader_intro_show)) }
             }
             if (onListen != null) {
-                IconButton(onClick = onListen) {
+                IconButton(onClick = onListen, modifier = Modifier.tourTarget(TourStop.LISTEN)) {
                     Icon(painterResource(R.drawable.ic_listen), stringResource(R.string.reader_listen))
                 }
             }
             val label = stringResource(R.string.reader_text_size)
-            TextButton(onClick = onTextSize, modifier = Modifier.semantics { contentDescription = label }) {
+            TextButton(onClick = onTextSize, modifier = Modifier.tourTarget(TourStop.TEXT_SIZE).semantics { contentDescription = label }) {
                 Text(stringResource(R.string.reader_text_size_button), style = MaterialTheme.typography.titleMedium)
             }
+            val ask = stringResource(R.string.explain_ask, ExplainPrompt.NAME)
+            val whyNot = stringResource(R.string.explain_needs_key)
+            IconButton(
+                onClick = onAsk,
+                enabled = canAsk,
+                modifier = Modifier.tourTarget(TourStop.EZRA).semantics {
+                    contentDescription = ask
+                    if (!canAsk) stateDescription = whyNot
+                },
+            ) { EzraBadge(34.dp, canAsk) }
         },
     )
 }
@@ -249,6 +280,7 @@ private fun ChapterPager(
     prefs: ReaderPrefs,
     viewModel: ReaderViewModel,
     explain: ExplainViewModel,
+    canAsk: Boolean,
     onBack: () -> Unit,
     onOpenChapter: (ChapterRef) -> Unit,
 ) {
@@ -294,7 +326,7 @@ private fun ChapterPager(
                 onScrolled = viewModel::onInteraction,
                 spokenBlock = spokenAt?.takeIf { it.page == index }?.block,
                 selection = SelectionActions(
-                    onAsk = { passage -> viewModel.topicFor(passage)?.let(explain::open) },
+                    onAsk = { passage: SelectedPassage -> viewModel.topicFor(passage)?.let(explain::open); Unit }.takeIf { canAsk },
                     onListen = { passage -> viewModel.listenTo(index, passage) },
                     onNote = viewModel::openVerse,
                 ),

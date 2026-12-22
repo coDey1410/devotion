@@ -10,6 +10,7 @@ import com.bibletounlock.app.domain.SettingsRepository
 import com.bibletounlock.app.domain.UsageReader
 import com.bibletounlock.app.explain.ApiKeyStore
 import com.bibletounlock.app.explain.Explainer
+import com.bibletounlock.app.explain.KeyChecker
 import com.bibletounlock.app.lock.LockEngine
 
 /** Manual dependency container; the app is small enough not to need Hilt. */
@@ -25,4 +26,5 @@ interface AppContainer {
     val lockEngine: LockEngine
     val apiKeys: ApiKeyStore
     val explainer: Explainer
+    val keyChecker: KeyChecker
 }
